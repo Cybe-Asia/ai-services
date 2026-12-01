@@ -182,6 +182,35 @@ def test_admin_prompt_requires_bearer_token() -> None:
     assert response.status_code == 401
 
 
+@pytest.mark.parametrize("role", ["teacher", "parent"])
+def test_unverifiable_role_claim_is_refused(role: str) -> None:
+    for path in ("/api/ai/v1/chat", "/api/ai/v1/chat/stream"):
+        response = client.post(
+            path,
+            headers={"authorization": "Bearer anything"},
+            json={"message": "siapa best student by nilai?", "actorRole": role},
+        )
+        assert response.status_code == 403
+
+
+def test_owner_claim_takes_the_verified_admin_role(monkeypatch) -> None:
+    monkeypatch.setattr(main_module, "resolve_admin_context", fake_admin_context)
+    seen: list[ActorRole] = []
+
+    async def record_role(payload, settings, authorization):
+        seen.append(payload.actor_role)
+        return None
+
+    monkeypatch.setattr(main_module, "answer_from_school_tools", record_role)
+    response = client.post(
+        "/api/ai/v1/chat",
+        headers={"authorization": "Bearer test-token"},
+        json={"message": "siapa best student by nilai?", "actorRole": "owner"},
+    )
+    assert response.status_code == 200
+    assert seen == [ActorRole.admin]
+
+
 def test_admin_prompt_with_bearer_returns_pending_tool(monkeypatch) -> None:
     monkeypatch.setattr(main_module, "resolve_admin_context", fake_admin_context)
     response = client.post(

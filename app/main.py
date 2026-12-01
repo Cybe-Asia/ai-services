@@ -742,8 +742,14 @@ async def _prepare_chat_exchange(
         # Student answers use the bounded, source-authorized endpoint with a final
         # access recheck. Generic generation/SSE must not bypass that boundary.
         raise HTTPException(403, "Use the scoped Student assistant endpoint")
+    if payload.actor_role in {ActorRole.teacher, ActorRole.parent}:
+        # The role is a body claim; this service has no verifier for these roles, so a claim
+        # alone must never lift the sensitive-topic policy. No client sends them today.
+        raise HTTPException(403, "Role not supported on this endpoint")
     if payload.actor_role in {ActorRole.owner, ActorRole.admin}:
         admin_context = await resolve_admin_context(settings, authorization)
+        # Owner vs admin comes from the verified session, not from the request body.
+        payload = payload.model_copy(update={"actor_role": admin_context.actor_role})
         payload, thread_store = await _with_server_thread_history(
             payload,
             settings,
