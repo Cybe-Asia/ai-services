@@ -1,0 +1,4 @@
+# Dependency advisories assessed as unreachable (docs/qa/2026-12-01-bughunt-round2/dependencies.md in the Digital Schools workspace).
+# Read by the "Dependency advisory gate" workflow step and tools/dependency-audit/run.sh. Each entry
+# stops applying at expired_at (the review date); re-assess or upgrade before then.
+vulnerabilities: []
