@@ -5,6 +5,7 @@ from typing import Any, Optional
 import httpx
 from fastapi import HTTPException, status
 
+from app import entitlements
 from app.config import Settings
 from app.schemas import ActorRole
 
@@ -79,6 +80,15 @@ async def resolve_admin_context(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Admin access required",
         )
+
+    # ADR 0029 Decision 9: the session's home tenants as Admission names them (`tenantIds`);
+    # a session naming none is TENANT-001's (the rule of Auth, SIS and Admission). Each needs
+    # `ai_assistant`.
+    tenants = data.get("tenantIds")
+    if not isinstance(tenants, list) or not all(isinstance(t, str) and t for t in tenants):
+        tenants = []
+    for tenant in tenants or [entitlements.LEGACY_TENANT]:
+        await entitlements.require_module(settings, tenant)
 
     return AdminContext(
         owner_id=_stable_owner_id(email),

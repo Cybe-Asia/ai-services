@@ -1,6 +1,7 @@
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
+markers = ["entitlements: runs the real ADR 0029 module gate (tests/conftest.py stubs it otherwise)"]
 
 [tool.ruff]
 line-length = 100

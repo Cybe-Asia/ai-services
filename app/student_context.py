@@ -6,6 +6,7 @@ from typing import Optional
 
 from fastapi import HTTPException
 
+from app import entitlements
 from app.config import Settings
 from app.learning_client import learning_data
 
@@ -55,6 +56,8 @@ async def resolve_student_context(
         raise HTTPException(403, "Student binding unavailable")
     if class_id is not None and class_id not in class_ids:
         raise HTTPException(403, "Current Student class required")
+    # ADR 0029 Decision 9: every Student AI feature needs the tenant's `ai_assistant`.
+    await entitlements.require_module(settings, data["tenant_id"])
     return StudentContext(
         actor["id"], next(iter(students)), data["school_id"], data["tenant_id"], tuple(class_ids)
     )

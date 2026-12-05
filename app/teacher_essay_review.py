@@ -79,6 +79,8 @@ class InternalQuestion(BaseModel):
 class InternalEssayReviewRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     locale: Literal["en", "id"] = "id"
+    # The school's tenant (learning-api LEARNING_AI_ASSIST_SEND_TENANT); checked for `ai_assistant`.
+    tenant_id: Optional[str] = Field(default=None, pattern=r"^[A-Z0-9-]{3,64}$")
     questions: list[InternalQuestion] = Field(min_length=1, max_length=50)
 
 

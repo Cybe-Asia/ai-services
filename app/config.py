@@ -2,7 +2,7 @@ from functools import lru_cache
 from typing import Literal, Optional
 from urllib.parse import urlsplit
 
-from pydantic import Field, HttpUrl, field_validator
+from pydantic import Field, HttpUrl, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 FEATURE_PROVIDERS = ("discovery", "assistant", "chat", "essay", "selection", "drafts")
@@ -125,6 +125,10 @@ class Settings(BaseSettings):
     admission_service_url: str = "http://admission-service"
     payment_service_url: str = "http://payment-service"
     request_timeout_seconds: float = Field(default=30.0, ge=1.0, le=120.0)
+    # SIS tenant registry (ADR 0029 Decision 9): the tenant's `entitlements` gate every assistant
+    # call. Together or neither; neither serves TENANT-001 only (other tenants answer 503).
+    tenant_registry_url: Optional[str] = None
+    tenant_registry_read_token: Optional[str] = None
 
     redis_url: Optional[str] = None
     ai_thread_retention_days: int = Field(default=30, ge=1, le=365)
@@ -178,6 +182,18 @@ class Settings(BaseSettings):
     def for_discovery(self) -> "Settings":
         """Provider settings for Discovery reflection and the Arena conclusion."""
         return self.for_feature("discovery")
+
+    @model_validator(mode="after")
+    def tenant_registry_together(self) -> "Settings":
+        url = (self.tenant_registry_url or "").strip().rstrip("/")
+        token = (self.tenant_registry_read_token or "").strip()
+        if bool(url) != bool(token):
+            raise ValueError("TENANT_REGISTRY_URL and TENANT_REGISTRY_READ_TOKEN go together")
+        if url and urlsplit(url).scheme not in {"http", "https"}:
+            raise ValueError("TENANT_REGISTRY_URL must be http(s)")
+        self.tenant_registry_url = url or None
+        self.tenant_registry_read_token = token or None
+        return self
 
     @field_validator("learning_service_url", "sis_owner_url")
     @classmethod

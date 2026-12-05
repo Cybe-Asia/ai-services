@@ -37,6 +37,20 @@ Useful local/provider settings:
 - `ADMISSION_SERVICE_URL`: admission-service base URL for owner/admin aggregate tools.
 - `PAYMENT_SERVICE_URL`: payment-service base URL for owner/admin aggregate tools.
 
+## Module entitlements (ADR 0029 Decision 9)
+
+Every assistant call needs `ai_assistant` in the tenant's plan, read from the SIS tenant registry
+(`TENANT_REGISTRY_URL` = SIS origin, `TENANT_REGISTRY_READ_TOKEN` = its internal read token; the
+same names as the other services). **Together or neither**: one without the other fails startup.
+Neither serves TENANT-001 only; any other tenant answers 503. An empty plan is every module; a
+suspended or unknown tenant gets nothing. Refusal: 403
+`{"error":{"code":"module_disabled","module":"ai_assistant"}}`; registry unreachable: 503 (not
+cached; answers are cached 60 s). The tenant comes from the caller's context, never the body:
+Student routes from Learning's Student context, Teacher routes from Learning `/context`, Admin
+chat, threads and reports from Admission's `/me/roles` `tenantIds` (TENANT-001 while it names
+none), Learning's internal essay call from its `tenant_id` when sent. Public chat and health are
+not gated.
+
 ## Boundaries
 
 - `ai-services` may call `sis-services`, `admission-services`, and other owning services through explicit APIs.

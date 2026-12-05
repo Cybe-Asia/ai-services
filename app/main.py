@@ -8,12 +8,14 @@ from uuid import uuid4
 from zoneinfo import ZoneInfo
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, status
-from fastapi.responses import Response, StreamingResponse
+from fastapi.responses import JSONResponse, Response, StreamingResponse
 from pydantic import ValidationError
 
+from app import entitlements
 from app.auth_context import AdminContext, resolve_admin_context
 from app.config import Settings, get_settings
 from app.document_analysis import DocumentAnalysisResponse, analyze_birth_certificate
+from app.entitlements import ModuleDisabled
 from app.llm_client import LlmClient
 from app.metrics import registry
 from app.policy import is_allowed_for_message, requires_privileged_role
@@ -62,6 +64,17 @@ app = FastAPI(
     docs_url="/api/v1/ai-service/swagger-ui",
     openapi_url="/api/v1/ai-service/api-docs/openapi.json",
 )
+
+
+@app.exception_handler(ModuleDisabled)
+async def module_disabled(_: Request, exc: ModuleDisabled) -> JSONResponse:
+    """ADR 0029 Decision 9: the same body as every other service."""
+    return JSONResponse(
+        {"error": {"code": "module_disabled", "module": exc.module}},
+        status_code=403,
+        headers={"Cache-Control": "no-store"},
+    )
+
 
 SETTINGS_DEPENDENCY = Depends(get_settings)
 AUTH_HEADER = Header(default=None)
@@ -504,6 +517,7 @@ async def teacher_essay_review(
     except ValidationError as exc:
         raise HTTPException(422, "Invalid essay review selection") from exc
     try:
+        await entitlements.require_for_learning_caller(settings, authorization)
         result = await asyncio.wait_for(review_essays(settings, authorization, payload), 55)
     except TimeoutError as exc:
         raise HTTPException(503, "Essay review unavailable") from exc
@@ -537,6 +551,7 @@ async def teacher_assessment_selection(
     except ValidationError as exc:
         raise HTTPException(422, "Invalid assessment selection request") from exc
     try:
+        await entitlements.require_for_learning_caller(settings, authorization)
         result = await asyncio.wait_for(propose_selection(settings, authorization, payload), 55)
     except TimeoutError as exc:
         raise HTTPException(503, "Assessment selection unavailable") from exc
@@ -570,6 +585,7 @@ async def teacher_chapter_summary(
     except ValidationError as exc:
         raise HTTPException(422, "Invalid chapter summary request") from exc
     try:
+        await entitlements.require_for_learning_caller(settings, authorization)
         result = await asyncio.wait_for(summarize_chapter(settings, authorization, payload), 55)
     except TimeoutError as exc:
         raise HTTPException(503, "Chapter summary unavailable") from exc
@@ -603,6 +619,7 @@ async def teacher_insight_conclusion(
     except ValidationError as exc:
         raise HTTPException(422, "Invalid insight conclusion request") from exc
     try:
+        await entitlements.require_for_learning_caller(settings, authorization)
         result = await asyncio.wait_for(conclude(settings, authorization, payload), 55)
     except TimeoutError as exc:
         raise HTTPException(503, "Insight conclusion unavailable") from exc
@@ -639,6 +656,7 @@ async def teacher_question_drafts(
     except ValidationError as exc:
         raise HTTPException(422, "Invalid question drafting request") from exc
     try:
+        await entitlements.require_for_learning_caller(settings, authorization)
         result = await asyncio.wait_for(draft_questions(settings, authorization, payload), 55)
     except TimeoutError as exc:
         raise HTTPException(503, "Question drafting unavailable") from exc
@@ -675,6 +693,8 @@ async def internal_essay_review(
         payload = InternalEssayReviewRequest.model_validate_json(body)
     except ValidationError as exc:
         raise HTTPException(422, "Invalid essay review request") from exc
+    if payload.tenant_id is not None:
+        await entitlements.require_module(settings, payload.tenant_id)
     try:
         result = await asyncio.wait_for(review_internal(settings, payload), 110)
     except TimeoutError as exc:
