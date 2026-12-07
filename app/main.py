@@ -185,7 +185,8 @@ async def list_threads(
 ) -> ThreadListResponse:
     admin_context = await resolve_admin_context(settings, authorization)
     try:
-        threads = await ThreadStore(settings).list_threads(admin_context.owner_id)
+        store = ThreadStore(settings, admin_context.tenant)
+        threads = await store.list_threads(admin_context.owner_id)
     except Exception as exc:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -201,7 +202,7 @@ async def create_thread(
     settings: Settings = SETTINGS_DEPENDENCY,
 ) -> ThreadResponse:
     admin_context = await resolve_admin_context(settings, authorization)
-    store = ThreadStore(settings)
+    store = ThreadStore(settings, admin_context.tenant)
     try:
         record = await store.create_thread(admin_context.owner_id, payload.title)
         summary, messages = await store.get_thread(admin_context.owner_id, record["id"])
@@ -221,7 +222,7 @@ async def get_thread(
 ) -> ThreadResponse:
     admin_context = await resolve_admin_context(settings, authorization)
     try:
-        summary, messages = await ThreadStore(settings).get_thread(
+        summary, messages = await ThreadStore(settings, admin_context.tenant).get_thread(
             admin_context.owner_id,
             thread_id,
         )
@@ -246,7 +247,7 @@ async def get_thread_audit(
 ) -> ThreadAuditResponse:
     admin_context = await resolve_admin_context(settings, authorization)
     try:
-        events = await ThreadStore(settings).get_audit_events(
+        events = await ThreadStore(settings, admin_context.tenant).get_audit_events(
             admin_context.owner_id,
             thread_id,
         )
@@ -271,7 +272,8 @@ async def delete_thread(
 ) -> DeleteThreadResponse:
     admin_context = await resolve_admin_context(settings, authorization)
     try:
-        await ThreadStore(settings).delete_thread(admin_context.owner_id, thread_id)
+        store = ThreadStore(settings, admin_context.tenant)
+        await store.delete_thread(admin_context.owner_id, thread_id)
     except ThreadNotFound as exc:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -948,7 +950,7 @@ async def _with_server_thread_history(
     settings: Settings,
     admin_context: AdminContext,
 ) -> tuple[ChatRequest, Optional[ThreadStore]]:
-    store = ThreadStore(settings)
+    store = ThreadStore(settings, admin_context.tenant)
     try:
         record = await store.ensure_thread(
             admin_context.owner_id,

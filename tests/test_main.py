@@ -718,6 +718,59 @@ def test_admin_can_delete_thread(monkeypatch) -> None:
     assert loaded.status_code == 404
 
 
+def test_admin_threads_stay_inside_the_callers_tenant(monkeypatch) -> None:
+    # Same person (owner id) in two tenants: tenant B reaches nothing of tenant A's threads.
+    tenants = {"Bearer tenant-a": "TENANT-001", "Bearer tenant-b": "TENANT-002"}
+
+    async def two_tenant_context(settings, authorization):
+        return AdminContext(
+            owner_id="owner-1", actor_role=ActorRole.admin, tenant=tenants[authorization]
+        )
+
+    monkeypatch.setattr(main_module, "resolve_admin_context", two_tenant_context)
+    a = {"authorization": "Bearer tenant-a"}
+    b = {"authorization": "Bearer tenant-b"}
+
+    created = client.post("/api/ai/v1/threads", headers=a, json={"title": "IIEC leads"})
+    assert created.status_code == 200
+    thread_id = created.json()["thread"]["id"]
+    assert thread_store._MEMORY_THREADS[thread_id]["tenantId"] == "TENANT-001"
+    # A record written before tenant keys counts as TENANT-001's.
+    legacy = dict(thread_store._MEMORY_THREADS[thread_id], id="legacy-1")
+    del legacy["tenantId"]
+    thread_store._MEMORY_THREADS["legacy-1"] = legacy
+    legacy_index = thread_store._owner_index_key("owner-1", "TENANT-001")
+    thread_store._MEMORY_OWNER_INDEX[legacy_index].add("legacy-1")
+
+    assert client.get("/api/ai/v1/threads", headers=b).json()["threads"] == []
+    for foreign in (thread_id, "legacy-1"):
+        assert client.get(f"/api/ai/v1/threads/{foreign}", headers=b).status_code == 404
+        assert client.get(f"/api/ai/v1/threads/{foreign}/audit", headers=b).status_code == 404
+        assert client.delete(f"/api/ai/v1/threads/{foreign}", headers=b).status_code == 404
+
+    # Chatting on A's conversation id from B opens a new B thread; A's is untouched.
+    chat = client.post(
+        "/api/ai/v1/chat",
+        headers=b,
+        json={
+            "message": "buatkan marketing ppdb",
+            "actorRole": "admin",
+            "conversationId": thread_id,
+        },
+    )
+    assert chat.status_code == 200
+    b_thread = chat.json()["conversationId"]
+    assert b_thread not in {thread_id, "legacy-1"}
+    assert thread_store._MEMORY_THREADS[b_thread]["tenantId"] == "TENANT-002"
+    assert thread_store._MEMORY_THREADS[thread_id]["messages"] == []
+    b_listed = client.get("/api/ai/v1/threads", headers=b).json()["threads"]
+    assert [t["id"] for t in b_listed] == [b_thread]
+
+    listed = {t["id"] for t in client.get("/api/ai/v1/threads", headers=a).json()["threads"]}
+    assert listed == {thread_id, "legacy-1"}
+    assert client.get(f"/api/ai/v1/threads/{b_thread}", headers=a).status_code == 404
+
+
 def test_owner_eoi_count_uses_admission_tool(monkeypatch) -> None:
     async def fake_get_json(url, authorization, params):
         assert url == "http://admission-service/api/leads/v1/admin/leads"

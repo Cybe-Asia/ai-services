@@ -51,6 +51,12 @@ chat, threads and reports from Admission's `/me/roles` `tenantIds` (TENANT-001 w
 none), Learning's internal essay call from its `tenant_id` when sent. Public chat and health are
 not gated.
 
+Admin AI threads (Redis `ai:thread:{id}`, 30-day sliding expiry) are kept per (owner email hash, tenant): the
+record stores `tenantId` (the session's home tenants, sorted and comma-joined), and only a caller with the same
+owner and tenant lists, reads, appends to or deletes it. A record without `tenantId` is TENANT-001's. Index keys:
+`ai:threads:{owner}` for TENANT-001 (unchanged), `ai:threads:{tenant}:{owner}` otherwise. Optional backfill:
+`docs/tenant-backfill/20261207_admin_ai_thread_tenant.py` (prepared, not run).
+
 ## Boundaries
 
 - `ai-services` may call `sis-services`, `admission-services`, and other owning services through explicit APIs.

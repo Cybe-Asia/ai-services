@@ -46,3 +46,26 @@ def test_resolve_admin_context_rejects_non_staff_roles(monkeypatch) -> None:
         asyncio.run(resolve_admin_context(Settings(), "Bearer parent-token"))
 
     assert getattr(exc_info.value, "status_code", None) == 403
+
+
+def test_resolve_admin_context_keys_threads_by_home_tenants(monkeypatch) -> None:
+    async def allow(settings, tenant):
+        return None
+
+    monkeypatch.setattr(auth_context.entitlements, "require_module", allow)
+    for tenant_ids, expected in (
+        (None, "TENANT-001"),
+        ([], "TENANT-001"),
+        (["TENANT-002"], "TENANT-002"),
+        (["TENANT-002", "TENANT-001", "TENANT-002"], "TENANT-001,TENANT-002"),
+    ):
+
+        async def fake_get_roles(url: str, authorization: str, tenant_ids=tenant_ids) -> dict:
+            data = {"email": "owner@example.com", "roles": ["owner"], "isOwner": True}
+            if tenant_ids is not None:
+                data["tenantIds"] = tenant_ids
+            return {"data": data}
+
+        monkeypatch.setattr(auth_context, "_get_roles", fake_get_roles)
+        context = asyncio.run(resolve_admin_context(Settings(), "Bearer owner-token"))
+        assert context.tenant == expected

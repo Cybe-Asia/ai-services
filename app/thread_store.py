@@ -6,6 +6,7 @@ from uuid import uuid4
 import redis.asyncio as redis
 
 from app.config import Settings
+from app.entitlements import LEGACY_TENANT
 from app.schemas import AuditEvent, SourceRef, ThreadMessage, ThreadSummary, ToolCallRef
 
 _MEMORY_THREADS: dict[str, dict[str, Any]] = {}
@@ -22,8 +23,10 @@ class ThreadNotFound(ThreadStoreError):
 
 
 class ThreadStore:
-    def __init__(self, settings: Settings):
+    def __init__(self, settings: Settings, tenant: str):
+        # ADR 0035: a thread belongs to the caller's tenant(s); none stored = TENANT-001.
         self._settings = settings
+        self._tenant = tenant
         self._ttl_seconds = settings.ai_thread_retention_days * 24 * 60 * 60
 
     async def list_threads(self, owner_id: str) -> list[ThreadSummary]:
@@ -36,6 +39,7 @@ class ThreadStore:
         record = {
             "id": thread_id,
             "ownerId": owner_id,
+            "tenantId": self._tenant,
             "title": _clean_title(title) or "New chat",
             "createdAt": now,
             "updatedAt": now,
@@ -62,9 +66,19 @@ class ThreadStore:
 
     async def get_record(self, owner_id: str, thread_id: str) -> dict[str, Any]:
         record = await self._get_record(thread_id)
-        if record is None or record.get("ownerId") != owner_id:
+        if not self._owns(record, owner_id):
             raise ThreadNotFound("thread not found")
         return record
+
+    def _owns(self, record: Optional[dict[str, Any]], owner_id: str) -> bool:
+        return (
+            record is not None
+            and record.get("ownerId") == owner_id
+            and (record.get("tenantId") or LEGACY_TENANT) == self._tenant
+        )
+
+    def _index_key(self, owner_id: str) -> str:
+        return _owner_index_key(owner_id, self._tenant)
 
     async def get_thread(
         self,
@@ -123,37 +137,37 @@ class ThreadStore:
 
     async def delete_thread(self, owner_id: str, thread_id: str) -> None:
         record = await self._get_record(thread_id)
-        if record is None or record.get("ownerId") != owner_id:
+        if not self._owns(record, owner_id):
             raise ThreadNotFound("thread not found")
         if self._settings.redis_url:
             client = _redis_client(self._settings.redis_url)
             await client.delete(_thread_key(thread_id))
-            await client.zrem(_owner_index_key(owner_id), thread_id)
+            await client.zrem(self._index_key(owner_id), thread_id)
             return
 
         _MEMORY_THREADS.pop(thread_id, None)
-        _MEMORY_OWNER_INDEX.get(owner_id, set()).discard(thread_id)
+        _MEMORY_OWNER_INDEX.get(self._index_key(owner_id), set()).discard(thread_id)
 
     async def _list_records(self, owner_id: str) -> list[dict[str, Any]]:
         if self._settings.redis_url:
             client = _redis_client(self._settings.redis_url)
             thread_ids = await client.zrevrange(
-                _owner_index_key(owner_id),
+                self._index_key(owner_id),
                 0,
                 self._settings.ai_thread_max_threads - 1,
             )
             records = []
             for thread_id in thread_ids:
                 record = await self._get_record(str(thread_id))
-                if record is not None and record.get("ownerId") == owner_id:
+                if self._owns(record, owner_id):
                     records.append(record)
             return records
 
-        thread_ids = _MEMORY_OWNER_INDEX.get(owner_id, set())
+        thread_ids = _MEMORY_OWNER_INDEX.get(self._index_key(owner_id), set())
         records = [
             record
             for thread_id in thread_ids
-            if (record := _MEMORY_THREADS.get(thread_id)) is not None
+            if self._owns(record := _MEMORY_THREADS.get(thread_id), owner_id)
         ]
         return sorted(records, key=lambda row: row.get("updatedAt", ""), reverse=True)[
             : self._settings.ai_thread_max_threads
@@ -188,18 +202,18 @@ class ThreadStore:
     async def _touch_owner_index(self, owner_id: str, thread_id: str, updated_at: str) -> None:
         if self._settings.redis_url:
             client = _redis_client(self._settings.redis_url)
-            index_key = _owner_index_key(owner_id)
+            index_key = self._index_key(owner_id)
             await client.zadd(index_key, {thread_id: _score(updated_at)})
             await client.expire(index_key, self._ttl_seconds)
             return
 
-        _MEMORY_OWNER_INDEX.setdefault(owner_id, set()).add(thread_id)
+        _MEMORY_OWNER_INDEX.setdefault(self._index_key(owner_id), set()).add(thread_id)
 
     async def _prune_owner_threads(self, owner_id: str) -> None:
         max_threads = self._settings.ai_thread_max_threads
         if self._settings.redis_url:
             client = _redis_client(self._settings.redis_url)
-            index_key = _owner_index_key(owner_id)
+            index_key = self._index_key(owner_id)
             total = await client.zcard(index_key)
             overage = int(total) - max_threads
             if overage <= 0:
@@ -213,7 +227,7 @@ class ThreadStore:
         records = await self._list_records(owner_id)
         for record in records[max_threads:]:
             _MEMORY_THREADS.pop(record["id"], None)
-            _MEMORY_OWNER_INDEX.get(owner_id, set()).discard(record["id"])
+            _MEMORY_OWNER_INDEX.get(self._index_key(owner_id), set()).discard(record["id"])
 
 
 def _redis_client(redis_url: str) -> redis.Redis:
@@ -228,8 +242,11 @@ def _thread_key(thread_id: str) -> str:
     return f"ai:thread:{thread_id}"
 
 
-def _owner_index_key(owner_id: str) -> str:
-    return f"ai:threads:{owner_id}"
+def _owner_index_key(owner_id: str, tenant: str) -> str:
+    # TENANT-001 keeps the pre-tenant key so its existing threads stay listed.
+    if tenant == LEGACY_TENANT:
+        return f"ai:threads:{owner_id}"
+    return f"ai:threads:{tenant}:{owner_id}"
 
 
 def _score(value: str) -> float:

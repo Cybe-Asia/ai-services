@@ -14,6 +14,9 @@ from app.schemas import ActorRole
 class AdminContext:
     owner_id: str
     actor_role: ActorRole
+    # The session's home tenants, sorted and comma-joined ("TENANT-001" when it names none);
+    # Admin AI threads are kept per (owner, tenant).
+    tenant: str = entitlements.LEGACY_TENANT
 
 
 async def resolve_admin_context(
@@ -93,6 +96,7 @@ async def resolve_admin_context(
     return AdminContext(
         owner_id=_stable_owner_id(email),
         actor_role=ActorRole.owner if is_owner else ActorRole.admin,
+        tenant=",".join(sorted(set(tenants))) or entitlements.LEGACY_TENANT,
     )
 
 
