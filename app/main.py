@@ -18,6 +18,8 @@ from app.document_analysis import DocumentAnalysisResponse, analyze_birth_certif
 from app.entitlements import ModuleDisabled
 from app.llm_client import LlmClient
 from app.metrics import registry
+from app.parent_summary import ParentSummaryRequest
+from app.parent_summary import draft as parent_summary_draft
 from app.policy import is_allowed_for_message, requires_privileged_role
 from app.recitation import RecitationRequest, assess_recitation
 from app.schemas import (
@@ -591,6 +593,40 @@ async def teacher_chapter_summary(
         result = await asyncio.wait_for(summarize_chapter(settings, authorization, payload), 55)
     except TimeoutError as exc:
         raise HTTPException(503, "Chapter summary unavailable") from exc
+    return Response(
+        json.dumps(result), media_type="application/json", headers={"Cache-Control": "no-store"}
+    )
+
+
+@app.post("/api/ai/v1/teacher/parent-summary-draft")
+async def teacher_parent_summary_draft(
+    request: Request,
+    authorization: Optional[str] = AUTH_HEADER,
+    settings: Settings = SETTINGS_DEPENDENCY,
+) -> Response:
+    """A Parent analysis draft for the homeroom teacher to check and publish; nothing is saved."""
+
+    async def bounded_body() -> bytes:
+        body = bytearray()
+        async for chunk in request.stream():
+            if len(body) + len(chunk) > 1024:
+                raise HTTPException(413, "Parent summary request too large")
+            body.extend(chunk)
+        return bytes(body)
+
+    try:
+        body = await asyncio.wait_for(bounded_body(), 5)
+    except TimeoutError as exc:
+        raise HTTPException(408, "Parent summary request timed out") from exc
+    try:
+        payload = ParentSummaryRequest.model_validate_json(body)
+    except ValidationError as exc:
+        raise HTTPException(422, "Invalid parent summary request") from exc
+    try:
+        await entitlements.require_for_learning_caller(settings, authorization)
+        result = await asyncio.wait_for(parent_summary_draft(settings, authorization, payload), 55)
+    except TimeoutError as exc:
+        raise HTTPException(503, "Parent summary draft unavailable") from exc
     return Response(
         json.dumps(result), media_type="application/json", headers={"Cache-Control": "no-store"}
     )

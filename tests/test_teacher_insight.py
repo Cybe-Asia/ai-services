@@ -257,3 +257,55 @@ def test_the_semester_period_is_passed_to_learning(setup):
     )
     assert post({**REQ, "days": "semester"}).status_code == 200
     assert setup["reads"][0][1]["days"] == "semester"
+
+
+def test_live_classes_and_quiz_minutes_reach_the_facts_without_chat_or_rating(setup):
+    data = student(active_days=1, attempts=1)
+    data["attempts"][0].update(started_at=0, submitted_at=750_000)
+    data["live"] = {
+        "held": 3,
+        "attended": 2,
+        "quiz_asked": 4,
+        "quiz_answered": 3,
+        "quiz_correct": 2,
+        "answer_seconds": 9,
+        "polls_voted": 1,
+        "chat_messages": 5,
+        "rating": 2.0,
+        "ratings": 1,
+        "sessions": [{"id": "live-1", "attended": 1}],
+    }
+    setup["data"] = data
+    setup["reply"] = json.dumps(
+        {
+            "findings": [{"kind": "engagement", "title": "Live", "body": "b", "evidence": ["f7"]}],
+            "next_step": "n",
+        }
+    )
+    # Two live classes attended are enough activity on their own.
+    r = post(REQ)
+    assert r.status_code == 200, r.text
+    prompt = setup["prompts"][0]["system_prompt"]
+    assert '"minutes": 12.5' in prompt
+    assert '"attended": 2, "quiz_rounds_asked": 4' in prompt and '"chat_messages_sent": 5' in prompt
+    assert "rating" not in prompt and "live-1" not in prompt
+    assert r.json()["findings"][0]["evidence"] == [{"id": "f7", "tab": "live"}]
+
+
+def test_the_class_live_fact_counts_students_who_never_came():
+    facts = insight.class_facts(
+        {
+            "period": {"days": 7},
+            "students": [
+                {"live": {"attended": 0}},
+                {"live": {"attended": 2}},
+                {"live": None},
+            ],
+            "live": {"sessions": 2, "attendance_pct": 50, "quiz_correct_pct": 60, "rating": 4.5},
+        },
+        "en",
+    )
+    live = facts.items[-1]
+    assert live["fact"] == "class_live_classes" and facts.tabs[live["id"]] == "live"
+    assert (live["students_never_attended"], live["average_rating_of_class"]) == (1, 4.5)
+    assert insight.enough_class({"live": {"sessions": 3}})

@@ -10,7 +10,7 @@
     "app/kibo_agent.py": "675fc79e9a2de70f531e070cd7a477b1c656fabf448739a0b167f13c79f17156",
     "app/learning_client.py": "3323b5cd3b27d79bc5ac0513c3f6b12e548f4345de976e07fbaab50f49b5c035",
     "app/llm_client.py": "0fd95464645d71c44952c9aeeb546837222b592e602f639cc6a8b2b1c47d84d3",
-    "app/main.py": "94961a591c8081a5e8cf83f1622a4ffd851df4c1c3ded339e0b058e38a229cdc",
+    "app/main.py": "48aaaa761f3e8454298e84b82f1b8136ff3db624a0c47814295ed49823f3aaaf",
     "app/metrics.py": "e96f5ba8c5397a630de653345bd632ec589b8b38dfaf93dc735c22b86802bf2f",
     "app/policy.py": "4d69f0fa4436d49a6d37a9dd4a0ba5c23c17c94cbc7d4a59c39b4e59e283c853",
     "app/recitation.py": "1364f561232ea2de4cf8710426967d9899aa4ab817b1b878abccf56643c9f866",
@@ -25,10 +25,11 @@
     "app/teacher_assessment_selection.py": "71dbedcd0cee854f3216483c433e939ceb7d7fa92c469af6424aceabedbbb03e",
     "app/teacher_chapter_summary.py": "7c201047c0e805ece957e3f55a29a6a82b53a415be9ec4c4c02a3b9fdbc5196f",
     "app/teacher_essay_review.py": "2b946562c281341632586b5eb233ddf7aaa590ef1d7db54c46fd4bc000bc7b11",
-    "app/teacher_insight.py": "9efcd0a2f981a2c7104d262842bf9b7b9c8b3e942ca9b68902473790f480e7c4",
+    "app/teacher_insight.py": "8b42c365e3ea90bde5a08eca5bb1c8f89aec49ea61fe9b81995c74df6c3e0f19",
     "app/teacher_question_drafts.py": "01f643486d5e18014e710fd53077f1d3d92086766873c49f4977a4e2654cbf2f",
     "app/thread_store.py": "9d8c83fb1dda05129e6d2fffed6a7d3cb08ee1300e7de7acd4dc6290a5077b59",
-    "requirements.txt": "c0d1e589f46a5a02ad707cae72916347874828454ccdab465db28ac67ae27867"
+    "requirements.txt": "c0d1e589f46a5a02ad707cae72916347874828454ccdab465db28ac67ae27867",
+    "app/parent_summary.py": "97dbe534a45946a9528f38edad0f765a65ece8336dd1be8d47bc3b1edc24cd23"
   },
   "scope": "approved current web integration; school-staging; no automatic GitOps or production promotion"
 }

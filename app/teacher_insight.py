@@ -21,7 +21,7 @@ from app.llm_client import LlmClient
 from app.metrics import registry
 
 ID_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
-PROMPT_VERSION = "insight-conclusion/1"
+PROMPT_VERSION = "insight-conclusion/2"
 # shortcut: shares the Teacher `selection` provider block (same model) like the chapter summary;
 # add an INSIGHT_* block when this needs another model or token budget.
 PROVIDER = "selection"
@@ -32,6 +32,7 @@ KINDS = ("retry", "misconception", "strength", "engagement", "attention")
 # A student needs this much activity in the period before an AI note is written.
 MIN_ACTIVE_DAYS = 3
 MIN_QUIZ_ATTEMPTS = 2
+MIN_LIVE_ATTENDED = 2
 # A class needs this many quiz attempts plus chapter opens.
 MIN_CLASS_ACTIVITY = 3
 # shortcut: per-replica cache of finished conclusions by input hash; move to Redis when ai-service
@@ -152,6 +153,7 @@ def student_facts(data: dict, locale: str) -> Facts:
                     "fact": "quiz_attempt",
                     "quiz": words(a.get("title"), locale),
                     "attempt": count(a.get("number")),
+                    "minutes": minutes(a.get("started_at"), a.get("submitted_at")),
                     "score_pct": count(a.get("score_pct")),
                     "passed": a.get("passed") if isinstance(a.get("passed"), bool) else None,
                 },
@@ -182,14 +184,41 @@ def student_facts(data: dict, locale: str) -> Facts:
                     "opens": count(o.get("opens")),
                 },
             )
+    live = data.get("live") if isinstance(data.get("live"), dict) else {}
+    if live.get("held"):
+        # Counts only: never the chat's words, and not the student's own rating of the class.
+        facts.add(
+            "live",
+            {
+                "fact": "live_classes",
+                "held": count(live.get("held")),
+                "attended": count(live.get("attended")),
+                "quiz_rounds_asked": count(live.get("quiz_asked")),
+                "quiz_rounds_answered": count(live.get("quiz_answered")),
+                "quiz_rounds_correct": count(live.get("quiz_correct")),
+                "average_answer_seconds": count(live.get("answer_seconds")),
+                "polls_voted": count(live.get("polls_voted")),
+                "chat_messages_sent": count(live.get("chat_messages")),
+            },
+        )
     return facts
+
+
+def minutes(started: object, submitted: object) -> Optional[float]:
+    """Minutes from start to submit; None while the attempt is open."""
+    if count(started) is None or count(submitted) is None or submitted < started:
+        return None
+    return round((submitted - started) / 60000, 1)
 
 
 def enough_student(data: dict) -> bool:
     f = data.get("facts") or {}
-    return (f.get("active_days") or 0) >= MIN_ACTIVE_DAYS or (
-        f.get("quiz_attempts") or 0
-    ) >= MIN_QUIZ_ATTEMPTS
+    live = data.get("live") if isinstance(data.get("live"), dict) else {}
+    return (
+        (f.get("active_days") or 0) >= MIN_ACTIVE_DAYS
+        or (f.get("quiz_attempts") or 0) >= MIN_QUIZ_ATTEMPTS
+        or (live.get("attended") or 0) >= MIN_LIVE_ATTENDED
+    )
 
 
 def class_facts(data: dict, locale: str) -> Facts:
@@ -258,13 +287,33 @@ def class_facts(data: dict, locale: str) -> Facts:
                     "most_attempts_by_one_student": count(q.get("most_by_one")),
                 },
             )
+    live = data.get("live") if isinstance(data.get("live"), dict) else {}
+    if live.get("sessions"):
+        facts.add(
+            "live",
+            {
+                "fact": "class_live_classes",
+                "sessions": count(live.get("sessions")),
+                "attendance_pct": count(live.get("attendance_pct")),
+                "quiz_rounds_answered": count(live.get("quiz_answered")),
+                "quiz_rounds_correct_pct": count(live.get("quiz_correct_pct")),
+                "average_answer_seconds": count(live.get("answer_seconds")),
+                "students_never_attended": sum(
+                    isinstance(s.get("live"), dict) and s["live"].get("attended") == 0
+                    for s in students
+                ),
+                "average_rating_of_class": count(live.get("rating")),
+                "ratings": count(live.get("ratings")),
+            },
+        )
     return facts
 
 
 def enough_class(data: dict) -> bool:
     glance = data.get("glance") if isinstance(data.get("glance"), dict) else {}
-    return (data.get("quiz_attempts") or 0) + (
-        glance.get("chapter_opens") or 0
+    live = data.get("live") if isinstance(data.get("live"), dict) else {}
+    return (data.get("quiz_attempts") or 0) + (glance.get("chapter_opens") or 0) + (
+        live.get("sessions") or 0
     ) >= MIN_CLASS_ACTIVITY
 
 
@@ -280,7 +329,9 @@ def conclusion_system_prompt(facts: list[dict], locale: str, scope: str) -> str:
         f"Write in {language}. One to three findings, most useful first. kind is one of "
         f"{', '.join(KINDS)} (retry: retrying a quiz, especially without reading in between; "
         "misconception: the same wrong answer chosen again; strength: something done well; "
-        "engagement: what was opened, played or skipped; attention: the school rule's reasons). "
+        "engagement: what was opened, played or skipped, or how live classes were attended and "
+        "answered; attention: the school rule's reasons). A minutes value is time from start to "
+        "submit, not effort. "
         "title is at most 8 words; body is one or two plain sentences that name the quiz, "
         "chapter or question the facts name. evidence lists the ids (f1, f2…) of the facts each "
         "finding rests on; a finding without evidence is dropped. next_step is one concrete "
