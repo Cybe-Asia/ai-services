@@ -570,6 +570,8 @@ def _parse_tool_intent(raw_intent: Optional[str]) -> ToolIntent:
         return ToolIntent(INTENT_ADMISSION_LEAD_STUDENTS_LIST)
     if intent == INTENT_ADMISSION_APPOINTMENTS_LIST:
         return ToolIntent(INTENT_ADMISSION_APPOINTMENTS_LIST)
+    if intent in (INTENT_ADMISSION_FUNNEL, INTENT_ADMISSION_STUCK_LEADS):
+        return ToolIntent(intent)
     if intent == INTENT_ADMISSION_PAID_LEADS_WITHOUT_APPOINTMENT:
         return ToolIntent(INTENT_ADMISSION_PAID_LEADS_WITHOUT_APPOINTMENT)
     if intent == INTENT_PAYMENT_REVIEW_COUNT:

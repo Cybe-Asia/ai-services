@@ -247,6 +247,17 @@ def test_guarded_terms_pass_only_as_the_supplied_readings_own_vocabulary():
     for text in ["Skor kamu tinggi.", "Kamu menguasai materi.", "Diskon 30% dihitung."]:
         with pytest.raises(discovery.HTTPException):
             discovery.validate_synthesis(answer(text, [ref]), selected)
+    # A summary line citing only feedback is dropped; with no reading-backed line left, fail.
+    both = json.loads(answer("Nol berada di tengah.", [line]))
+    both["summary"].append({"text": "Umpan balik menyebut contoh.", "refs": [other]})
+    kept = discovery.validate_synthesis(json.dumps(both), selected)
+    assert [item.text for item in kept.summary] == ["Nol berada di tengah."]
+    with pytest.raises(discovery.HTTPException):
+        discovery.validate_synthesis(answer("Umpan balik menyebut contoh.", [other]), selected)
+    # A statement citing more than four refs is dropped, not the whole answer.
+    wide = json.loads(answer("Nol berada di tengah.", [line]))
+    wide["summary"].append({"text": "Semua bab.", "refs": [line, ref, "x:1", "x:2", "x:3"]})
+    assert len(discovery.validate_synthesis(json.dumps(wide), selected).summary) == 1
     # A statement may cite a sibling reading of the same supplied material.
     discovery.validate_synthesis(answer("Pada garis bilangan, nilai membesar.", [line]), selected)
     # Feedback wording never licenses a guarded term.

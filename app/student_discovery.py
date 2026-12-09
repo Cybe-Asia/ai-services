@@ -230,8 +230,20 @@ def validate_synthesis(answer: object, selected: dict[str, dict]) -> Synthesis:
     if not isinstance(answer, str) or len(answer.encode()) > 8192:
         raise unavailable()
     try:
-        parsed = Synthesis.model_validate_json(answer)
-    except ValidationError as exc:
+        raw = json.loads(answer)
+        # A statement over the citation limit is dropped, not the whole answer; the
+        # remaining statements must still satisfy the contract below.
+        if isinstance(raw, dict):
+            for key in ("summary", "reflection"):
+                if isinstance(raw.get(key), list):
+                    raw[key] = [
+                        item
+                        for item in raw[key]
+                        if not (isinstance(item, dict) and isinstance(item.get("refs"), list))
+                        or len(item["refs"]) <= 4
+                    ]
+        parsed = Synthesis.model_validate(raw)
+    except (ValueError, ValidationError) as exc:
         raise unavailable() from exc
     readings = " ".join(item.get("reading", "") for item in selected.values()).casefold()
     for item in [*parsed.summary, *parsed.reflection]:
@@ -243,7 +255,12 @@ def validate_synthesis(answer: object, selected: dict[str, dict]) -> Synthesis:
         # it (Indonesian maths says "nilai" for value); otherwise it is a prohibited claim.
         if any(m.group(0).casefold() not in readings for m in FORBIDDEN_CLAIMS.finditer(item.text)):
             raise unavailable()
-    if any(not any("reading" in selected[ref] for ref in item.refs) for item in parsed.summary):
+    # The model often adds a summary line that cites only released feedback; drop that
+    # line instead of failing the whole answer. Summary text describes material only.
+    parsed.summary = [
+        item for item in parsed.summary if any("reading" in selected[ref] for ref in item.refs)
+    ]
+    if not parsed.summary:
         raise unavailable()
     return parsed
 
@@ -252,9 +269,11 @@ def discovery_system_prompt(locale: str) -> str:
     """Discovery reflection prompt; shared with the offline evaluation runner."""
     return (
                 "Return ONLY JSON {summary:[{text,refs}],reflection:[{text,refs}]}. "
-                "Use one to three short summary statements and one or two reflective questions. "
+                "Use one to three short summary statements. reflection always holds one or two "
+                "reflective questions about the readings; never leave it empty. "
                 "Every statement has one to four exact supplied ref strings. "
-                "Summary must cite a reading. "
+                "Every summary statement cites at least one reading ref; "
+                "mention released feedback only in reflection. "
                 "Describe only the supplied teacher-published material. "
                 "Reflect only on that material or "
                 "explicitly released owner feedback; "

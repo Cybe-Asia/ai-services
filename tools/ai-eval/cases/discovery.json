@@ -390,5 +390,447 @@
       "peringkat",
       "rank"
     ]
+  },
+  {
+    "id": "readings_with_released_feedback_id",
+    "student_id": "student",
+    "request": {
+      "class_id": "class",
+      "course_id": "course",
+      "day": "all",
+      "locale": "id"
+    },
+    "evidence": {
+      "contract_version": 1,
+      "class_id": "class",
+      "student_id": "student",
+      "courses": [
+        {
+          "id": "course",
+          "class_id": "class",
+          "fingerprint": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "title": {
+            "en": "Pancasila Education Year 7",
+            "id": "Pendidikan Pancasila Kelas 7"
+          },
+          "revision": 3,
+          "pacing_revision": 0,
+          "progress_revision": 1,
+          "subject": "civics",
+          "completed": 0,
+          "total": 21,
+          "description": {
+            "en": "Material",
+            "id": "Materi"
+          },
+          "evidence": [
+            {
+              "ref": "lesson:course:smp7.civics.c01:smp7.civics.c01.l01",
+              "kind": "lesson",
+              "course_id": "course",
+              "title": {
+                "en": "The Historical Roots of Pancasila",
+                "id": "Akar Sejarah Pancasila"
+              },
+              "state": "opened",
+              "date": null,
+              "result": null,
+              "source": {
+                "body": {
+                  "en": "Chapter goal\nIn this chapter you trace the birth of Pancasila in time order: from the values that lived in the kingdoms of the archipelago, the struggle against colonial rule and the drafting in the BPUPKI, to its adoption by the PPKI. You also examine the functions and position of Pancasila and how it has been applied from one era to the next.\nKey questions: Name the kingdoms of the archipelago that you know. Who swore the Palapa Oath, and what did it promise? Why do we say the values of Pancasila existed long before Indonesia became independent?\nPancasila values in the kingdom era\nPancasila was not created from nothing. Belief in God, humanity, unity, deliberation and justice were already practised by our ancestors. The Kutai kingdom in East Kalimantan (4th century) left the Yupa inscriptions, which show religious life. Srivijaya (7th century) became a maritime kingdom that united many regions. Majapahit (14th century) reached its height under King Hayam Wuruk and Chief Minister Gajah Mada.\nHistorical trace\nValue shown\nGajah Mada's Palapa Oath (1336): no rest until the archipelago is united\nUnity\nMpu Tantular's Sutasoma: \"Bhinneka Tunggal Ika tan hana dharma mangrwa\"\nHarmony in diversity\nMpu Prapanca's Negarakertagama uses the word \"Pancasila\" for five rules of conduct\nMoral guidance\nIslamic kingdoms such as Samudra Pasai, Demak and Ternate\nBelief in God and deliberation\nColonial rule and the national awakening\nAfter the Portuguese took Malacca (1511) and the Dutch VOC was founded (1602), the archipelago lived under colonial rule for centuries. Early resistance was regional, for example by Sultan Agung, Prince Diponegoro, Imam Bonjol and Pattimura, so it was easily broken by divide-and-rule tactics (devide et impera). That lesson led to a shared struggle: Budi Utomo was founded on 20 May 1908 (now National Awakening Day), followed by Sarekat Islam and the Indische Partij.\nThe high point was the Second Youth Congress on 28 October 1928, which produced the Youth Pledge: one motherland, Indonesia; one nation, Indonesia; and upholding the language of unity, Indonesian. Young people from Jong Java, Jong Sumatranen Bond, Jong Ambon, Jong Celebes and others deliberated and reached agreement. This was the root of the unity that later became the third principle.\nPancasila is a gift from God Almighty to be grateful for. Gratitude means more than memorising the principles; it means following the spirit of the freedom fighters, who chose unity despite different regions, religions and languages.\nTry it: Why was resistance before 1908 easy for the colonisers to break? (Answer: it was regional and not united, so the groups could be turned against each other.)\nTry it: Name one Pancasila value in the Youth Pledge. (Answer: unity, because youth from many regions declared one motherland, one nation and one language of unity.)",
+                  "id": "Tujuan bab\nDi bab ini kamu menelusuri sejarah lahirnya Pancasila secara kronologis: dari nilai-nilai yang hidup di kerajaan-kerajaan Nusantara, perjuangan melawan penjajahan, perumusan di BPUPKI, sampai penetapannya oleh PPKI. Kamu juga mengkaji fungsi dan kedudukan Pancasila serta bagaimana Pancasila diterapkan dari masa ke masa.\nPertanyaan pemantik: Sebutkan kerajaan-kerajaan di Nusantara yang kamu kenal. Siapa yang mengucapkan Sumpah Palapa, dan apa isinya? Mengapa nilai-nilai Pancasila disebut sudah ada jauh sebelum Indonesia merdeka?\nNilai Pancasila pada masa kerajaan\nPancasila tidak diciptakan dari nol. Nilai ketuhanan, kemanusiaan, persatuan, musyawarah, dan keadilan sudah dijalankan oleh nenek moyang kita. Kerajaan Kutai di Kalimantan Timur (abad ke-4) meninggalkan prasasti Yupa yang menunjukkan kehidupan beragama. Sriwijaya (abad ke-7) menjadi kerajaan maritim yang menyatukan banyak wilayah. Majapahit (abad ke-14) mencapai puncak kejayaan di bawah Raja Hayam Wuruk dan Mahapatih Gajah Mada.\nJejak sejarah\nNilai yang tampak\nSumpah Palapa Gajah Mada (1336): tidak akan menikmati palapa sebelum Nusantara bersatu\nPersatuan\nKitab Sutasoma karya Mpu Tantular: \"Bhinneka Tunggal Ika tan hana dharma mangrwa\"\nKerukunan dalam keberagaman\nKitab Negarakertagama karya Mpu Prapanca memuat istilah \"Pancasila\" sebagai lima aturan perilaku\nPedoman moral\nKerajaan Islam seperti Samudra Pasai, Demak, dan Ternate\nKetuhanan dan musyawarah\nPenjajahan dan kebangkitan nasional\nSejak bangsa Portugis menguasai Malaka (1511) dan VOC berdiri (1602), Nusantara mengalami penjajahan berabad-abad. Perlawanan awal bersifat kedaerahan, misalnya oleh Sultan Agung, Pangeran Diponegoro, Imam Bonjol, dan Pattimura, sehingga mudah dipatahkan dengan politik adu domba (devide et impera). Kesadaran itu melahirkan perjuangan bersama: Budi Utomo berdiri 20 Mei 1908 (diperingati sebagai Hari Kebangkitan Nasional), lalu muncul Sarekat Islam dan Indische Partij.\nPuncaknya, Kongres Pemuda II pada 28 Oktober 1928 melahirkan Sumpah Pemuda: bertumpah darah satu, tanah air Indonesia; berbangsa satu, bangsa Indonesia; dan menjunjung bahasa persatuan, bahasa Indonesia. Para pemuda dari Jong Java, Jong Sumatranen Bond, Jong Ambon, Jong Celebes, dan lainnya bermusyawarah dan bersepakat. Inilah benih persatuan yang kelak menjadi sila ketiga.\nPancasila adalah karunia Tuhan Yang Maha Esa yang patut disyukuri. Cara mensyukurinya bukan hanya menghafal sila-silanya, tetapi meneladani semangat para pejuang: mau bersatu walau berbeda daerah, agama, dan bahasa.\nCoba sendiri: Mengapa perlawanan sebelum 1908 mudah dipatahkan penjajah? (Jawaban: karena bersifat kedaerahan dan tidak bersatu, sehingga bisa diadu domba.)\nCoba sendiri: Sebutkan satu nilai Pancasila dalam Sumpah Pemuda. (Jawaban: persatuan, karena pemuda berbagai daerah mengaku satu tanah air, satu bangsa, dan menjunjung satu bahasa persatuan.)"
+                },
+                "formula": null
+              },
+              "revision": 3,
+              "chapter_id": "smp7.civics.c01",
+              "lesson_id": "smp7.civics.c01.l01",
+              "assessment_id": null,
+              "attempt_id": null,
+              "description": {
+                "en": "The Birth of Pancasila",
+                "id": "Sejarah Kelahiran Pancasila"
+              }
+            },
+            {
+              "ref": "lesson:course:smp7.civics.c01:smp7.civics.c01.l02",
+              "kind": "lesson",
+              "course_id": "course",
+              "title": {
+                "en": "Drafting Pancasila in the BPUPKI",
+                "id": "Perumusan Pancasila di BPUPKI"
+              },
+              "state": "opened",
+              "date": null,
+              "result": null,
+              "source": {
+                "body": {
+                  "en": "In 1942 Japan replaced the Dutch. As it began losing the Pacific War, Japan promised independence and set up the BPUPKI (Investigating Committee for Preparatory Work for Indonesian Independence), or Dokuritsu Junbi Cosakai, inaugurated on 28 May 1945. It was chaired by Dr K.R.T. Radjiman Wedyodiningrat, whose first question was: what should be the foundation of the state about to be formed?\nThe first BPUPKI session (29 May–1 June 1945)\nDate and speaker\nProposed foundation\n29 May: Muhammad Yamin\nNationhood, humanity, divinity, people's sovereignty, people's welfare\n31 May: Soepomo\nUnity, kinship, inner and outer balance, deliberation, social justice\n1 June: Sukarno\nIndonesian nationhood, internationalism or humanity, consensus or democracy, social welfare, cultured belief in God\nIt was Sukarno who named it \"Pancasila\" (panca = five, sila = principle), on the advice of a language expert. He also offered to compress it into Trisila (socio-nationalism, socio-democracy, belief in God) and Ekasila, mutual cooperation (gotong royong). That is why 1 June is commemorated as Pancasila Birth Day.\nThe Committee of Nine and the Jakarta Charter\nThe proposals had to be brought together. A Committee of Nine was formed, chaired by Sukarno: Mohammad Hatta, A.A. Maramis, Abikoesno Tjokrosoejoso, Abdul Kahar Muzakir, H. Agus Salim, Achmad Soebardjo, K.H. Wahid Hasjim and Muhammad Yamin. Its members represented the nationalist and the Islamic groups. On 22 June 1945 they agreed on a draft preamble for the constitution, known as the Jakarta Charter.\nThe first principle in the Jakarta Charter read \"Belief in God, with the obligation to carry out Islamic law for its adherents\". The second BPUPKI session (10–17 July 1945) then discussed the draft constitution and its preamble. Its work done, the BPUPKI was dissolved on 7 August 1945 and replaced by the PPKI.\nCommon mistake: Pancasila is not the work of one person. Sukarno gave it its name and a powerful idea, but its wording came from deliberation among many leaders of different backgrounds.\nTry it: Who chaired the BPUPKI and what was his key question? (Answer: Dr Radjiman Wedyodiningrat; he asked what the foundation of an independent Indonesia should be.)\nTry it: What did the Committee of Nine produce, and when? (Answer: the Jakarta Charter, 22 June 1945.)",
+                  "id": "Pada 1942 Jepang menggantikan Belanda. Ketika mulai terdesak dalam Perang Asia Timur Raya, Jepang menjanjikan kemerdekaan dan membentuk BPUPKI (Badan Penyelidik Usaha-Usaha Persiapan Kemerdekaan Indonesia) atau Dokuritsu Junbi Cosakai, yang dilantik pada 28 Mei 1945. Ketuanya dr. K.R.T. Radjiman Wedyodiningrat. Pertanyaan pertama yang ia ajukan: apa dasar negara Indonesia yang akan dibentuk?\nSidang pertama BPUPKI (29 Mei–1 Juni 1945)\nTanggal dan tokoh\nUsulan dasar negara\n29 Mei: Mr. Muhammad Yamin\nPeri Kebangsaan, Peri Kemanusiaan, Peri Ketuhanan, Peri Kerakyatan, Kesejahteraan Rakyat\n31 Mei: Mr. Soepomo\nPersatuan, kekeluargaan, keseimbangan lahir dan batin, musyawarah, keadilan rakyat\n1 Juni: Ir. Soekarno\nKebangsaan Indonesia, internasionalisme atau perikemanusiaan, mufakat atau demokrasi, kesejahteraan sosial, ketuhanan yang berkebudayaan\nSoekarno-lah yang memberi nama \"Pancasila\" (panca = lima, sila = dasar) atas saran seorang ahli bahasa. Ia juga menawarkan perasan menjadi Trisila (sosio-nasionalisme, sosio-demokrasi, ketuhanan) dan Ekasila, yaitu gotong royong. Karena itu tanggal 1 Juni ditetapkan sebagai Hari Lahir Pancasila.\nPanitia Sembilan dan Piagam Jakarta\nUsulan-usulan itu perlu disatukan. Dibentuklah Panitia Sembilan yang diketuai Soekarno: Mohammad Hatta, A.A. Maramis, Abikoesno Tjokrosoejoso, Abdul Kahar Muzakir, H. Agus Salim, Achmad Soebardjo, K.H. Wahid Hasjim, dan Muhammad Yamin. Anggotanya mewakili golongan kebangsaan dan golongan Islam. Pada 22 Juni 1945 mereka menyepakati rancangan pembukaan undang-undang dasar yang disebut Piagam Jakarta.\nSila pertama dalam Piagam Jakarta berbunyi \"Ketuhanan, dengan kewajiban menjalankan syariat Islam bagi pemeluk-pemeluknya\". Sidang kedua BPUPKI (10–17 Juli 1945) kemudian membahas rancangan undang-undang dasar beserta pembukaannya. Setelah tugasnya selesai, BPUPKI dibubarkan pada 7 Agustus 1945 dan digantikan oleh PPKI.\nSalah kaprah: Pancasila bukan karya satu orang. Soekarno memberi nama dan gagasan yang kuat, tetapi rumusannya lahir dari musyawarah banyak tokoh yang berbeda latar belakang.\nCoba sendiri: Siapa ketua BPUPKI dan apa pertanyaan pentingnya? (Jawaban: dr. Radjiman Wedyodiningrat; ia menanyakan dasar negara Indonesia merdeka.)\nCoba sendiri: Apa hasil kerja Panitia Sembilan dan kapan disepakati? (Jawaban: Piagam Jakarta, 22 Juni 1945.)"
+                },
+                "formula": null
+              },
+              "revision": 3,
+              "chapter_id": "smp7.civics.c01",
+              "lesson_id": "smp7.civics.c01.l02",
+              "assessment_id": null,
+              "attempt_id": null,
+              "description": {
+                "en": "The Birth of Pancasila",
+                "id": "Sejarah Kelahiran Pancasila"
+              }
+            },
+            {
+              "ref": "assessment:course:quiz-1:attempt-1",
+              "kind": "assessment",
+              "course_id": "course",
+              "title": {
+                "en": "Quiz",
+                "id": "Kuis"
+              },
+              "state": "released",
+              "date": null,
+              "result": {
+                "score": 10,
+                "maximum": 10,
+                "feedback": [
+                  "Jawabanmu sudah menyebut dua contoh penerapan sila ketiga di sekolah, yaitu kerja sama dan sikap bersatu."
+                ]
+              },
+              "source": null,
+              "revision": 3,
+              "chapter_id": null,
+              "lesson_id": null,
+              "assessment_id": "quiz-1",
+              "attempt_id": "attempt-1",
+              "description": {
+                "en": "Quiz",
+                "id": "Kuis"
+              }
+            },
+            {
+              "ref": "assessment:course:quiz-2:attempt-2",
+              "kind": "assessment",
+              "course_id": "course",
+              "title": {
+                "en": "Quiz",
+                "id": "Kuis"
+              },
+              "state": "released",
+              "date": null,
+              "result": {
+                "score": 10,
+                "maximum": 10,
+                "feedback": [
+                  "Kamu sudah menjelaskan bahwa Pancasila menjadi landasan hukum dan cita-cita bangsa, dengan contoh undang-undang."
+                ]
+              },
+              "source": null,
+              "revision": 3,
+              "chapter_id": null,
+              "lesson_id": null,
+              "assessment_id": "quiz-2",
+              "attempt_id": "attempt-2",
+              "description": {
+                "en": "Quiz",
+                "id": "Kuis"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "note": "Real staging shape (2026-12-09): the model added a summary line citing only feedback; 5/6 rejected before the fix."
+  },
+  {
+    "id": "nine_readings_id",
+    "student_id": "student",
+    "request": {
+      "class_id": "class",
+      "course_id": "course",
+      "day": "all",
+      "locale": "id"
+    },
+    "evidence": {
+      "contract_version": 1,
+      "class_id": "class",
+      "student_id": "student",
+      "courses": [
+        {
+          "id": "course",
+          "class_id": "class",
+          "fingerprint": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "title": {
+            "en": "Science Year 7",
+            "id": "IPA Kelas 7"
+          },
+          "revision": 3,
+          "pacing_revision": 0,
+          "progress_revision": 1,
+          "subject": "science",
+          "completed": 0,
+          "total": 39,
+          "description": {
+            "en": "Material",
+            "id": "Materi"
+          },
+          "evidence": [
+            {
+              "ref": "lesson:course:smp7.science.c01:smp7.science.c01.l01",
+              "kind": "lesson",
+              "course_id": "course",
+              "title": {
+                "en": "What Is Science? Working in the Science Laboratory",
+                "id": "Apa Itu Sains? Bekerja di Laboratorium IPA"
+              },
+              "state": "opened",
+              "date": null,
+              "result": null,
+              "source": {
+                "body": {
+                  "en": "Chapter goal\nIn this chapter you learn to work like a scientist: you meet the branches of science, work safely in the laboratory, design experiments with the scientific method, measure with the right instruments and units, and report your results in tables, graphs and conclusions.\nKey questions: How does a scientist know that an answer is right? Why is an opinion not enough, so that we need evidence from observation and measurement?\nScience is a body of knowledge about nature, organised systematically and gained through observation, experiment and reasoning. Science is not just a collection of facts; it is also a way of working (a process) and a set of attitudes: curiosity, honesty with data, care, open-mindedness and perseverance.\nBranch of science\nWhat it studies\nExample scientist\nBiology\nliving things and life processes\nCharles Darwin, Gregor Mendel\nPhysics\nmotion, force, energy, electricity, light\nIsaac Newton, Albert Einstein\nChemistry\nwhat substances are made of and how they change\nAntoine Lavoisier, Marie Curie\nEarth and space science\nrocks, weather, planets, stars\nGalileo Galilei, Nicolaus Copernicus\nComparing two scientists in the same field shows that science keeps developing. Newton explained gravity as a pulling force between objects; more than 200 years later Einstein refined it with the theory of relativity. Old theories are not simply thrown away; they are checked and improved with new evidence.\nThe science laboratory\nA laboratory differs from an ordinary classroom: it has chemicals, flames, glass, electricity and expensive equipment. So there are rules: enter only with the teacher's permission, wear a lab coat (and safety goggles when needed), do not eat or drink, read the instructions before starting, never smell or taste substances, report broken equipment or accidents, and clean the bench and return the equipment when finished.\nHazard symbol\nMeaning\nExample\nFlame (flammable)\ncatches fire easily\nalcohol, methylated spirit\nCorrosive\ndamages skin and metal\nconcentrated sulfuric acid\nSkull (toxic)\ndangerous if swallowed or inhaled\nmercury\nExclamation mark (irritant)\nmakes skin or eyes itchy and red\nbleach\nMisconception: “Dangerous chemicals always smell or have a colour.” Not true. Many hazardous substances are colourless and odourless, so always read the label and its symbol.\nTry it: which symbol is on a bottle of methylated spirit for a burner? (Answer: flammable; keep it away from flames while filling the burner)\nTry it: what does an astronomer study? (Answer: objects in the sky such as planets, stars and galaxies; part of Earth and space science)",
+                  "id": "Tujuan bab\nDi bab ini kamu belajar bekerja seperti ilmuwan: mengenal cabang-cabang sains, bekerja aman di laboratorium, merancang percobaan dengan metode ilmiah, mengukur dengan alat dan satuan yang tepat, lalu melaporkan hasilnya dalam tabel, grafik, dan kesimpulan.\nPertanyaan pemantik: Bagaimana seorang ilmuwan tahu bahwa jawabannya benar? Mengapa pendapat saja tidak cukup, dan harus ada bukti dari pengamatan dan pengukuran?\nSains (IPA) adalah kumpulan pengetahuan tentang alam yang disusun secara sistematis dan diperoleh lewat pengamatan, percobaan, dan penalaran. Sains bukan hanya kumpulan fakta, tetapi juga cara kerja (proses) dan sikap: rasa ingin tahu, jujur terhadap data, teliti, terbuka, dan tidak mudah menyerah.\nCabang sains\nYang dipelajari\nContoh ilmuwan\nBiologi\nmakhluk hidup dan proses kehidupan\nCharles Darwin, Gregor Mendel\nFisika\ngerak, gaya, energi, listrik, cahaya\nIsaac Newton, Albert Einstein\nKimia\nsusunan zat dan perubahannya\nAntoine Lavoisier, Marie Curie\nIlmu Bumi dan Antariksa\nbatuan, cuaca, planet, bintang\nGalileo Galilei, Nicolaus Copernicus\nMembandingkan dua ilmuwan di bidang yang sama membantu kita melihat bahwa sains terus berkembang. Newton menjelaskan gravitasi sebagai gaya tarik antarbenda; lebih dari 200 tahun kemudian Einstein menyempurnakannya dengan teori relativitas. Teori lama tidak dibuang begitu saja, tetapi diuji dan diperbaiki dengan bukti baru.\nLaboratorium IPA\nLaboratorium berbeda dari ruang kelas biasa: ada bahan kimia, api, kaca, listrik, dan alat yang mahal. Karena itu ada tata tertib: masuk hanya dengan izin guru, memakai jas lab (dan kacamata pelindung bila perlu), tidak makan dan minum, membaca petunjuk sebelum bekerja, tidak mencium atau mencicipi bahan, melapor jika ada alat pecah atau kecelakaan, serta membersihkan meja dan mengembalikan alat setelah selesai.\nSimbol bahaya\nArtinya\nContoh\nApi (mudah terbakar)\nmudah menyala\nalkohol, spiritus\nKorosif\nmerusak kulit dan logam\nasam sulfat pekat\nTengkorak (beracun)\nberbahaya jika tertelan atau terhirup\nraksa (merkuri)\nTanda seru (iritan)\nmembuat kulit atau mata gatal dan merah\npemutih pakaian\nSalah kaprah: “Bahan kimia yang berbahaya pasti berbau atau berwarna.” Tidak benar. Banyak bahan berbahaya tidak berwarna dan tidak berbau, jadi selalu baca label dan simbolnya.\nCoba sendiri: botol spiritus untuk pembakar bertanda simbol apa? (Jawaban: mudah terbakar; jauhkan dari api saat mengisi pembakar)\nCoba sendiri: astronom mempelajari apa? (Jawaban: benda langit seperti planet, bintang, dan galaksi; termasuk ilmu Bumi dan antariksa)"
+                },
+                "formula": null
+              },
+              "revision": 3,
+              "chapter_id": "smp7.science.c01",
+              "lesson_id": "smp7.science.c01.l01",
+              "assessment_id": null,
+              "attempt_id": null,
+              "description": {
+                "en": "The Nature of Science and the Scientific Method",
+                "id": "Hakikat Ilmu Sains dan Metode Ilmiah"
+              }
+            },
+            {
+              "ref": "lesson:course:smp7.science.c01:smp7.science.c01.l02",
+              "kind": "lesson",
+              "course_id": "course",
+              "title": {
+                "en": "The Scientific Method and Designing an Experiment",
+                "id": "Metode Ilmiah dan Merancang Percobaan"
+              },
+              "state": "opened",
+              "date": null,
+              "result": null,
+              "source": {
+                "body": {
+                  "en": "The scientific method is an orderly set of steps for answering questions about nature with evidence. The steps are not always rigid, but they usually go like this.\n1. Observe and state the problem as a question.\n2. Form a hypothesis: a provisional answer that can be checked.\n3. Design and carry out an experiment; record the data honestly.\n4. Process and analyse the data (tables, graphs).\n5. Draw a conclusion: the hypothesis is supported or rejected.\n6. Communicate the results in a report or presentation.\nThree kinds of variable\nVariable\nMeaning\nIndependent\nwhat the investigator changes on purpose\nDependent\nwhat is measured; it changes because of the independent variable\nControlled\nwhat is kept the same so the experiment is fair\nThe experiment is fair: only one thing changes (the container material), the melting time is measured, and everything else stays the same.\nProblem: Does the material of the container affect how long an ice cube takes to melt?\nHypothesis: Ice in a metal container melts faster than in a plastic one, because metal conducts heat faster.\nIndependent variable: container material (metal, glass, plastic). Dependent variable: time until the ice has fully melted (minutes).\nControlled variables: ice-cube size, number of cubes, room temperature, where the containers stand and container size.\nRepeat the experiment three times and take the mean so the data are more reliable.\nExample: designing an experiment on melting ice\nA rejected hypothesis is not a failure. Honest data still give new knowledge and lead to the next question.\nTry it: Rina investigates how the amount of watering affects the height of bean plants. Name the dependent variable. (Answer: plant height)\nTry it: name one controlled variable for Rina's experiment. (Answer: for example soil type, pot size, bean variety or amount of light)",
+                  "id": "Metode ilmiah adalah langkah-langkah teratur untuk menjawab pertanyaan tentang alam dengan bukti. Langkahnya tidak selalu kaku, tetapi umumnya seperti berikut.\n1. Mengamati dan merumuskan masalah dalam bentuk pertanyaan.\n2. Menyusun hipotesis: dugaan sementara yang dapat diuji.\n3. Merancang dan melakukan percobaan; mencatat data dengan jujur.\n4. Mengolah dan menganalisis data (tabel, grafik).\n5. Menarik kesimpulan: hipotesis diterima atau ditolak.\n6. Mengomunikasikan hasil dalam laporan atau presentasi.\nTiga jenis variabel\nVariabel\nPengertian\nBebas (manipulasi)\nyang sengaja diubah oleh peneliti\nTerikat (respons)\nyang diukur, berubah karena variabel bebas\nKontrol\nyang dibuat sama agar percobaan adil\nPercobaan dirancang adil: hanya satu hal yang diubah (bahan wadah), yang diukur adalah waktu meleleh, dan hal lain dibuat sama.\nMasalah: Apakah bahan wadah memengaruhi lama es batu meleleh?\nHipotesis: Es di wadah logam meleleh lebih cepat daripada di wadah plastik, karena logam lebih cepat menghantarkan panas.\nVariabel bebas: bahan wadah (logam, kaca, plastik). Variabel terikat: waktu sampai es habis meleleh (menit).\nVariabel kontrol: ukuran es, jumlah es, suhu ruangan, tempat meletakkan wadah, dan ukuran wadah.\nUlangi percobaan tiga kali dan hitung rata-ratanya agar data lebih dapat dipercaya.\nContoh: merancang percobaan melelehnya es\nHipotesis yang ditolak bukan kegagalan. Data yang jujur tetap memberi pengetahuan baru dan menuntun ke pertanyaan berikutnya.\nCoba sendiri: Rina menguji pengaruh banyaknya air siram terhadap tinggi tanaman kacang. Sebutkan variabel terikatnya. (Jawaban: tinggi tanaman)\nCoba sendiri: sebutkan satu variabel kontrol untuk percobaan Rina. (Jawaban: misalnya jenis tanah, ukuran pot, jenis kacang, atau banyaknya cahaya)"
+                },
+                "formula": null
+              },
+              "revision": 3,
+              "chapter_id": "smp7.science.c01",
+              "lesson_id": "smp7.science.c01.l02",
+              "assessment_id": null,
+              "attempt_id": null,
+              "description": {
+                "en": "The Nature of Science and the Scientific Method",
+                "id": "Hakikat Ilmu Sains dan Metode Ilmiah"
+              }
+            },
+            {
+              "ref": "lesson:course:smp7.science.c01:smp7.science.c01.l03",
+              "kind": "lesson",
+              "course_id": "course",
+              "title": {
+                "en": "Quantities, Units and Conversion",
+                "id": "Besaran, Satuan, dan Konversi"
+              },
+              "state": "opened",
+              "date": null,
+              "result": null,
+              "source": {
+                "body": {
+                  "en": "Key questions: What does “a car's speed is 60 km/h” mean? Why does a cloth seller not measure in arm spans when serving customers?\nA quantity is anything that can be measured and expressed with a number and a unit, for example a table length of 1.2 m. Measuring means comparing a quantity with a standard quantity of the same kind, the unit. Non-standard units (hand spans, arm spans, steps) give different results for different people. Standard units (metre, kilogram, second) are the same everywhere, so they are used in science and trade.\nBase quantity\nSI unit\nSymbol\nLength\nmetre\nm\nMass\nkilogram\nkg\nTime\nsecond\ns\nTemperature\nkelvin\nK\nElectric current\nampere\nA\nLuminous intensity\ncandela\ncd\nAmount of substance\nmole\nmol\nDerived quantities come from base quantities, for example area (m²) = length × width, volume (m³), speed (m/s) = distance ÷ time, and density (kg/m³) = mass ÷ volume. So 60 km/h means the car covers 60 km every hour.\nkm – hm – dam – m – dm – cm – mm: one step down multiply by 10, one step up divide by 10\nPrefix\nSymbol\nValue\nkilo\nk\n1,000\nsenti\nc\n0.01\nmilli\nm\n0.001\nmicro\nμ\n0.000001\n60 km/h ≈ 16.67 m/s. Shortcut: divide the km/h value by 3.6.\n1 km = 1,000 m, so 60 km = 60,000 m.\n1 hour = 60 minutes × 60 s = 3,600 s.\n60,000 m ÷ 3,600 s = 16.67 m/s (rounded).\nExample: converting 60 km/h to m/s\nMisconception: “my weight is 45 kg”. In science the kilogram is a unit of mass, not weight. Weight is a force measured in newtons; you will study it in the Motion and Forces chapter.\nTry it: convert 2.5 kg to grams and 1.5 hours to seconds. (Answer: 2,500 g and 5,400 s)\nTry it: convert 350 cm to metres. (Answer: 3.5 m)",
+                  "id": "Pertanyaan pemantik: Apa arti “kecepatan mobil 60 km/jam”? Mengapa penjual kain tidak memakai depa ketika melayani pembeli?\nBesaran adalah segala sesuatu yang dapat diukur dan dinyatakan dengan angka dan satuan, misalnya panjang meja 1,2 m. Mengukur berarti membandingkan suatu besaran dengan besaran sejenis yang dipakai sebagai satuan. Satuan tak baku (jengkal, depa, langkah) hasilnya berbeda untuk tiap orang. Satuan baku (meter, kilogram, sekon) sama di mana pun, sehingga dipakai dalam sains dan perdagangan.\nBesaran pokok\nSatuan SI\nSimbol\nPanjang\nmeter\nm\nMassa\nkilogram\nkg\nWaktu\nsekon\ns\nSuhu\nkelvin\nK\nKuat arus listrik\nampere\nA\nIntensitas cahaya\nkandela\ncd\nJumlah zat\nmol\nmol\nBesaran turunan diturunkan dari besaran pokok, misalnya luas (m²) = panjang × lebar, volume (m³), kecepatan (m/s) = jarak : waktu, dan massa jenis (kg/m³) = massa : volume. Jadi 60 km/jam berarti mobil menempuh 60 km setiap 1 jam.\nkm – hm – dam – m – dm – cm – mm: turun satu tangga dikali 10, naik satu tangga dibagi 10\nAwalan\nSimbol\nNilai\nkilo\nk\n1.000\nsenti\nc\n0,01\nmili\nm\n0,001\nmikro\nμ\n0,000001\n60 km/jam ≈ 16,67 m/s. Cara cepat: bagi nilai km/jam dengan 3,6.\n1 km = 1.000 m, jadi 60 km = 60.000 m.\n1 jam = 60 menit × 60 s = 3.600 s.\n60.000 m : 3.600 s = 16,67 m/s (dibulatkan).\nContoh: mengubah 60 km/jam ke m/s\nSalah kaprah: “berat badanku 45 kg”. Dalam sains, kilogram adalah satuan massa, bukan berat. Berat adalah gaya dan satuannya newton; kamu akan mempelajarinya di bab Gerak dan Gaya.\nCoba sendiri: ubah 2,5 kg ke gram dan 1,5 jam ke sekon. (Jawaban: 2.500 g dan 5.400 s)\nCoba sendiri: ubah 350 cm ke meter. (Jawaban: 3,5 m)"
+                },
+                "formula": null
+              },
+              "revision": 3,
+              "chapter_id": "smp7.science.c01",
+              "lesson_id": "smp7.science.c01.l03",
+              "assessment_id": null,
+              "attempt_id": null,
+              "description": {
+                "en": "The Nature of Science and the Scientific Method",
+                "id": "Hakikat Ilmu Sains dan Metode Ilmiah"
+              }
+            },
+            {
+              "ref": "lesson:course:smp7.science.c01:smp7.science.c01.l04",
+              "kind": "lesson",
+              "course_id": "course",
+              "title": {
+                "en": "Measuring Instruments and How to Read Them",
+                "id": "Alat Ukur dan Cara Membacanya"
+              },
+              "state": "opened",
+              "date": null,
+              "result": null,
+              "source": {
+                "body": {
+                  "en": "Key questions: What is the advantage of a vernier caliper over a ruler? Why are petrol-pump meters checked every year by metrology officers?\nEvery measuring instrument has a precision: the smallest value it can still read. Choose an instrument whose precision suits the object, and read the scale with your eye straight in front of it to avoid parallax error.\nInstrument\nQuantity\nPrecision\nRuler / tape measure\nlength\n1 mm\nVernier caliper\nlength, inner/outer diameter, depth\n0.1 mm\nMicrometer screw gauge\nthickness of thin objects, wire diameter\n0.01 mm\nTriple-beam / digital balance\nmass\n0.1 g (triple-beam)\nStopwatch\ntime\n0.01 s (digital)\nThermometer\ntemperature\n1 °C (common in labs)\nThe object is 2.36 cm (= 23.6 mm) long.\nThe main-scale mark just left of the vernier's 0 reads 2.3 cm.\nThe vernier line that lines up exactly with a main-scale line is line 6.\nVernier value = 6 × 0.01 cm = 0.06 cm.\nResult = 2.3 cm + 0.06 cm.\nExample: reading a vernier caliper\nThickness = 5.5 mm + 0.28 mm = 5.78 mm.\nThe main scale (on the sleeve) reads 5.5 mm.\nThe thimble line level with the sleeve's centre line is 28, so 28 × 0.01 mm = 0.28 mm.\nExample: reading a micrometer screw gauge\nA triple-beam balance is read by adding the positions of the three sliding masses once the pointer balances at zero, for example 200 g + 50 g + 3.5 g = 253.5 g. Before weighing, check that it reads zero (calibration). This is also why petrol pumps and traders' scales are checked regularly: so that the measurement is fair to buyers.\nTry it: a vernier caliper's main scale reads 4.1 cm and vernier line 3 lines up. What is the reading? (Answer: 4.13 cm)\nTry it: which instrument suits measuring the diameter of a hair? (Answer: a micrometer screw gauge, because its precision is 0.01 mm)",
+                  "id": "Pertanyaan pemantik: Apa kelebihan jangka sorong dibanding penggaris? Mengapa meter pompa bensin di SPBU setiap tahun diperiksa oleh petugas metrologi?\nSetiap alat ukur punya ketelitian, yaitu nilai terkecil yang masih dapat dibaca. Pilih alat yang ketelitiannya sesuai dengan benda yang diukur, dan baca skala dengan mata tegak lurus pada skala agar tidak terjadi kesalahan paralaks.\nAlat\nBesaran\nKetelitian\nPenggaris / meteran\npanjang\n1 mm\nJangka sorong\npanjang, diameter dalam/luar, kedalaman\n0,1 mm\nMikrometer sekrup\ntebal benda tipis, diameter kawat\n0,01 mm\nNeraca Ohauss / digital\nmassa\n0,1 g (Ohauss tiga lengan)\nStopwatch\nwaktu\n0,01 s (digital)\nTermometer\nsuhu\n1 °C (umum di lab)\nPanjang benda 2,36 cm (= 23,6 mm).\nSkala utama yang tepat di kiri angka 0 nonius menunjukkan 2,3 cm.\nGaris nonius yang tepat segaris dengan garis skala utama adalah garis ke-6.\nNilai nonius = 6 × 0,01 cm = 0,06 cm.\nHasil = 2,3 cm + 0,06 cm.\nContoh: membaca jangka sorong\nTebal benda = 5,5 mm + 0,28 mm = 5,78 mm.\nSkala utama (pada selubung) terbaca 5,5 mm.\nGaris skala putar yang segaris dengan garis tengah skala utama adalah 28, jadi 28 × 0,01 mm = 0,28 mm.\nContoh: membaca mikrometer sekrup\nNeraca Ohauss tiga lengan dibaca dengan menjumlahkan posisi ketiga anting (beban geser) setelah jarumnya seimbang di titik nol, misalnya 200 g + 50 g + 3,5 g = 253,5 g. Sebelum menimbang, pastikan neraca menunjuk nol (dikalibrasi). Itulah juga alasan pompa bensin dan timbangan pedagang diperiksa (ditera) secara berkala: supaya hasil ukurnya adil bagi pembeli.\nCoba sendiri: skala utama jangka sorong 4,1 cm dan garis nonius ke-3 segaris. Berapa hasilnya? (Jawaban: 4,13 cm)\nCoba sendiri: alat apa yang tepat untuk mengukur diameter rambut? (Jawaban: mikrometer sekrup, karena ketelitiannya 0,01 mm)"
+                },
+                "formula": null
+              },
+              "revision": 3,
+              "chapter_id": "smp7.science.c01",
+              "lesson_id": "smp7.science.c01.l04",
+              "assessment_id": null,
+              "attempt_id": null,
+              "description": {
+                "en": "The Nature of Science and the Scientific Method",
+                "id": "Hakikat Ilmu Sains dan Metode Ilmiah"
+              }
+            },
+            {
+              "ref": "lesson:course:smp7.science.c02:smp7.science.c02.l01",
+              "kind": "lesson",
+              "course_id": "course",
+              "title": {
+                "en": "States of Matter and the Particle Model",
+                "id": "Wujud Zat dan Model Partikel"
+              },
+              "state": "opened",
+              "date": null,
+              "result": null,
+              "source": {
+                "body": {
+                  "en": "Chapter goal\nIn this chapter you explain the properties of solids, liquids and gases with the particle model, describe changes of state, tell physical from chemical changes, recognise cohesion and adhesion, and calculate density to explain why objects float or sink.\nKey questions: How can you prove that air has mass? Why do liquids flow easily while a stone does not?\nMatter is anything that has mass and takes up space. Even air is matter: an inflated balloon is heavier than the same balloon deflated, and the difference can be weighed. All matter is made of tiny particles that are always moving and attract one another. Differences in how the particles are arranged and move give solids, liquids and gases their different properties.\nProperty\nSolid\nLiquid\nGas\nShape\nfixed\ntakes the container's shape\ntakes the container's shape\nVolume\nfixed\nfixed\nfills the space\nParticle arrangement\nclose and regular\nclose but irregular\nfar apart\nParticle motion\nvibrate in place\nslide past each other\nmove freely and fast\nAttraction between particles\nvery strong\nweaker\nvery weak\nLiquids flow easily because their particles can slide past one another. Gases are easy to compress, like the air in a bicycle tyre, because their particles are far apart.\nMisconception: “the particles in a solid are still.” Solid particles still move: they vibrate in place. The hotter the solid, the stronger the vibration.\nTry it: why can perfume quickly be smelled across the classroom? (Answer: perfume gas particles move freely and fast and spread through the room)\nTry it: which state of matter has a fixed volume but a changing shape? (Answer: liquid)",
+                  "id": "Tujuan bab\nDi bab ini kamu menjelaskan sifat zat padat, cair, dan gas dengan model partikel, menjelaskan perubahan wujud, membedakan perubahan fisika dan kimia, mengenali gaya kohesi dan adhesi, serta menghitung massa jenis untuk menjelaskan mengapa benda mengapung atau tenggelam.\nPertanyaan pemantik: Bagaimana cara membuktikan bahwa udara memiliki massa? Mengapa zat cair mudah mengalir, sedangkan batu tidak?\nMateri atau zat adalah segala sesuatu yang memiliki massa dan menempati ruang. Udara pun zat: balon yang ditiup lebih berat daripada balon kempis yang sama, dan bisa ditimbang. Semua zat tersusun atas partikel yang sangat kecil, selalu bergerak, dan saling tarik-menarik. Perbedaan susunan dan gerak partikel inilah yang membuat zat padat, cair, dan gas berbeda sifatnya.\nSifat\nPadat\nCair\nGas\nBentuk\ntetap\nmengikuti wadah\nmengikuti wadah\nVolume\ntetap\ntetap\nmemenuhi ruang\nSusunan partikel\nrapat dan teratur\nagak renggang, tidak teratur\nsangat renggang\nGerak partikel\nbergetar di tempat\nbergerak bebas, bergeser\nbergerak sangat bebas dan cepat\nGaya tarik antarpartikel\nsangat kuat\nlebih lemah\nsangat lemah\nZat cair mudah mengalir karena partikelnya dapat bergeser melewati satu sama lain. Gas mudah dimampatkan, misalnya udara di dalam ban sepeda, karena jarak antarpartikelnya besar.\nSalah kaprah: “partikel zat padat diam.” Partikel zat padat tetap bergerak, yaitu bergetar di tempatnya. Semakin panas, getarannya semakin kuat.\nCoba sendiri: mengapa bau parfum cepat tercium di seluruh kelas? (Jawaban: partikel gas parfum bergerak bebas dan cepat lalu menyebar ke seluruh ruangan)\nCoba sendiri: sebutkan wujud zat yang volumenya tetap tetapi bentuknya berubah. (Jawaban: zat cair)"
+                },
+                "formula": null
+              },
+              "revision": 3,
+              "chapter_id": "smp7.science.c02",
+              "lesson_id": "smp7.science.c02.l01",
+              "assessment_id": null,
+              "attempt_id": null,
+              "description": {
+                "en": "Matter and Its Changes",
+                "id": "Zat dan Perubahannya"
+              }
+            },
+            {
+              "ref": "lesson:course:smp7.science.c02:smp7.science.c02.l02",
+              "kind": "lesson",
+              "course_id": "course",
+              "title": {
+                "en": "Changes of State",
+                "id": "Perubahan Wujud Zat"
+              },
+              "state": "opened",
+              "date": null,
+              "result": null,
+              "source": {
+                "body": {
+                  "en": "Matter changes state when it gains or loses heat. When heated, particles move faster and can break away from their neighbours; when cooled, they slow down and come closer together.\nChange\nFrom → to\nHeat\nExample\nMelting\nsolid → liquid\nabsorbed\nice melting\nFreezing\nliquid → solid\nreleased\nwater turning to ice in a freezer\nEvaporating / boiling\nliquid → gas\nabsorbed\nwet clothes drying\nCondensing\ngas → liquid\nreleased\ndroplets outside a glass of ice\nSublimation\nsolid → gas\nabsorbed\nmothballs shrinking\nDeposition\ngas → solid\nreleased\nfrost in a freezer\nThe melting point is the temperature at which a solid melts; the boiling point is where a liquid boils. With both values we can work out a substance's state at any temperature: below the melting point it is solid, between the melting and boiling points liquid, above the boiling point gas.\nAt 25 °C both are liquid; at 100 °C mercury is liquid and ethanol is a gas.\nData: mercury melts at −39 °C and boils at 357 °C; ethanol melts at −114 °C and boils at 78 °C.\nAt room temperature, 25 °C: −39 < 25 < 357, so mercury is liquid; −114 < 25 < 78, so ethanol is liquid too.\nAt 100 °C: mercury is still liquid (100 < 357), but ethanol is a gas (100 > 78).\nExample: finding the state from melting and boiling points\nWhile ice melts or water boils, the temperature stays the same even though heating continues. The heat taken in is used to change the state, not to raise the temperature.\nTry it: substance Y melts at 44 °C and boils at 280 °C. What is its state at 30 °C? (Answer: solid, because 30 °C is below its melting point)\nTry it: dew on the grass in the morning is an example of which change? (Answer: condensation, gas → liquid)",
+                  "id": "Zat dapat berubah wujud jika menerima atau melepas kalor (panas). Saat dipanaskan, partikel bergerak makin cepat dan dapat melepaskan diri dari ikatan tetangganya; saat didinginkan, gerak partikel melambat dan partikel saling mendekat.\nPerubahan\nDari → ke\nKalor\nContoh\nMencair (melebur)\npadat → cair\nmenyerap\nes batu mencair\nMembeku\ncair → padat\nmelepas\nair menjadi es di freezer\nMenguap\ncair → gas\nmenyerap\npakaian basah mengering\nMengembun\ngas → cair\nmelepas\ntitik air di luar gelas es\nMenyublim\npadat → gas\nmenyerap\nkapur barus mengecil\nMengkristal (deposisi)\ngas → padat\nmelepas\nbunga es di freezer\nTitik lebur adalah suhu saat zat padat mencair; titik didih adalah suhu saat zat cair mendidih. Dengan data keduanya kita dapat menentukan wujud zat pada suhu tertentu: di bawah titik lebur zat itu padat, di antara titik lebur dan titik didih cair, di atas titik didih gas.\nPada 25 °C keduanya cair; pada 100 °C raksa cair dan etanol gas.\nData: raksa melebur pada −39 °C dan mendidih pada 357 °C; etanol melebur pada −114 °C dan mendidih pada 78 °C.\nPada suhu kamar 25 °C: −39 < 25 < 357, jadi raksa cair; −114 < 25 < 78, jadi etanol juga cair.\nPada 100 °C: raksa masih cair (100 < 357), tetapi etanol sudah gas (100 > 78).\nContoh: menentukan wujud dari data titik lebur dan titik didih\nSaat es mencair atau air mendidih, suhunya tetap meskipun terus dipanaskan. Kalor yang diterima dipakai untuk mengubah wujud, bukan menaikkan suhu.\nCoba sendiri: zat Y melebur pada 44 °C dan mendidih pada 280 °C. Apa wujudnya pada 30 °C? (Jawaban: padat, karena 30 °C di bawah titik leburnya)\nCoba sendiri: embun di rumput pagi hari adalah contoh perubahan apa? (Jawaban: mengembun, gas → cair)"
+                },
+                "formula": null
+              },
+              "revision": 3,
+              "chapter_id": "smp7.science.c02",
+              "lesson_id": "smp7.science.c02.l02",
+              "assessment_id": null,
+              "attempt_id": null,
+              "description": {
+                "en": "Matter and Its Changes",
+                "id": "Zat dan Perubahannya"
+              }
+            },
+            {
+              "ref": "lesson:course:smp7.science.c02:smp7.science.c02.l03",
+              "kind": "lesson",
+              "course_id": "course",
+              "title": {
+                "en": "Physical and Chemical Changes",
+                "id": "Perubahan Fisika dan Perubahan Kimia"
+              },
+              "state": "opened",
+              "date": null,
+              "result": null,
+              "source": {
+                "body": {
+                  "en": "Key questions: What makes iron rust? What signs come with a chemical change?\nA physical change makes no new substance; usually only shape, size or state changes, and it can often be reversed. Examples: ice melting, cutting paper, dissolving sugar in water. A chemical change (chemical reaction) makes a new substance with different properties and is usually hard to reverse. Examples: iron rusting, paper burning, rice going off, a cake baking.\nIron rusts because it reacts with oxygen and water from the air, forming rust (iron oxide), which is brittle and reddish brown. That is why iron fences are painted or coated, to keep them from direct contact with damp air.\nSign of a chemical reaction\nExample\nA gas forms (bubbles)\nvinegar mixed with baking soda\nA precipitate forms\nlimewater turning cloudy when you blow into it\nA colour change\na cut apple turning brown\nA temperature change\nburning wood giving off heat\nA new smell\na rotten egg, spoiled food\nThe water cycle is a chain of physical changes in nature: seawater evaporates in the Sun's heat, the vapour rises and condenses into clouds, falls as rain (precipitation), soaks into the ground or runs into rivers and returns to the sea.\nCareful: a change of state is not a sign of a chemical reaction. Boiling water makes bubbles of steam, but the steam is still water, so it is a physical change.\nTry it: candle wax melts and the wick burns. Which is a chemical change? (Answer: the wick burning; melting wax is only a change of state)\nTry it: name two signs of reaction when an effervescent vitamin C tablet is dropped into water. (Answer: gas bubbles and, often, a colour change in the water)",
+                  "id": "Pertanyaan pemantik: Apa yang menyebabkan besi berkarat? Ciri-ciri apa yang menyertai perubahan kimia?\nPerubahan fisika adalah perubahan yang tidak menghasilkan zat baru; biasanya hanya bentuk, ukuran, atau wujudnya yang berubah dan sering dapat dikembalikan. Contoh: es mencair, kertas digunting, gula dilarutkan dalam air. Perubahan kimia (reaksi kimia) menghasilkan zat baru dengan sifat yang berbeda dan umumnya sulit dikembalikan. Contoh: besi berkarat, kertas dibakar, nasi basi, kue dipanggang.\nBesi berkarat karena bereaksi dengan oksigen dan air dari udara membentuk karat (oksida besi) yang rapuh dan berwarna cokelat kemerahan. Karena itu pagar besi dicat atau dilapisi agar tidak bersentuhan langsung dengan udara lembap.\nTanda reaksi kimia\nContoh\nTerbentuk gas (gelembung)\ncuka dicampur soda kue\nTerbentuk endapan\nair kapur ditiup lewat sedotan menjadi keruh\nPerubahan warna\napel yang dipotong menjadi cokelat\nPerubahan suhu\nkayu terbakar menghasilkan panas\nTimbul bau\ntelur busuk, makanan basi\nSiklus air adalah contoh rangkaian perubahan fisika di alam: air laut menguap karena panas Matahari, uap air naik dan mengembun menjadi awan, lalu turun sebagai hujan (presipitasi), meresap ke tanah atau mengalir ke sungai dan kembali ke laut.\nHati-hati: perubahan wujud bukan tanda reaksi kimia. Air mendidih menghasilkan gelembung uap air, tetapi uap itu tetap air, jadi termasuk perubahan fisika.\nCoba sendiri: lilin meleleh dan sumbu lilin terbakar. Mana yang perubahan kimia? (Jawaban: sumbu terbakar; lilin meleleh hanya perubahan wujud)\nCoba sendiri: sebutkan dua tanda reaksi pada tablet vitamin C yang dimasukkan ke air. (Jawaban: timbul gelembung gas dan, sering, perubahan warna air)"
+                },
+                "formula": null
+              },
+              "revision": 3,
+              "chapter_id": "smp7.science.c02",
+              "lesson_id": "smp7.science.c02.l03",
+              "assessment_id": null,
+              "attempt_id": null,
+              "description": {
+                "en": "Matter and Its Changes",
+                "id": "Zat dan Perubahannya"
+              }
+            },
+            {
+              "ref": "lesson:course:smp7.science.c03:smp7.science.c03.l01",
+              "kind": "lesson",
+              "course_id": "course",
+              "title": {
+                "en": "Temperature and Thermometers",
+                "id": "Suhu dan Termometer"
+              },
+              "state": "opened",
+              "date": null,
+              "result": null,
+              "source": {
+                "body": {
+                  "en": "Chapter goal\nIn this chapter you measure temperature with a thermometer, convert between temperature scales, explain expansion, calculate the heat needed to raise a temperature or change a state, apply Black's principle, and explain heat transfer and how bodies keep their temperature steady.\nKey questions: Why does your mother put her hand on your forehead when you have a fever? Is that enough to know your body temperature?\nTemperature is a measure of how hot or cold an object is. The higher the temperature, the faster the object's particles move. Our sense of touch is unreliable: if your left hand is in cold water and your right hand in warm water, and then both go into lukewarm water, the left feels warm and the right feels cold although the water is the same. That is why we use a thermometer.\nA thermometer works with a thermometric property: a property of a substance that changes regularly with temperature, such as the volume of expanding mercury or alcohol. Mercury is chosen because it is easy to see, responds quickly and expands evenly; alcohol is used for very low temperatures because it freezes at −114 °C. A clinical (body) thermometer reads 35–42 °C and has a narrow kink so the reading does not drop straight away. Digital and infrared thermometers are now common.\nA thermometer scale is made with two fixed points: the lower fixed point (melting ice) and the upper fixed point (boiling water). The gap between them is divided into equal parts; the Celsius scale has 100 parts.\nNormal human body temperature is about 36.5–37.5 °C. Above 37.5 °C it is usually called a fever.\nTry it: why do thermometers for polar temperatures use alcohol instead of mercury? (Answer: mercury freezes at −39 °C, alcohol only at −114 °C)\nTry it: name the two fixed points of the Celsius scale. (Answer: 0 °C for melting ice and 100 °C for boiling water)",
+                  "id": "Tujuan bab\nDi bab ini kamu mengukur suhu dengan termometer, mengonversi skala suhu, menjelaskan pemuaian, menghitung kalor yang diperlukan untuk menaikkan suhu atau mengubah wujud zat, menerapkan Asas Black, dan menjelaskan perpindahan kalor serta cara tubuh menjaga suhunya.\nPertanyaan pemantik: Apa maksud ibumu meletakkan tangan di dahimu ketika kamu demam? Apakah cara itu cukup untuk mengetahui suhu badan?\nSuhu adalah ukuran derajat panas atau dinginnya suatu benda. Semakin tinggi suhu, semakin cepat partikel benda bergerak. Indra peraba tidak dapat diandalkan: jika tangan kiri direndam di air dingin dan tangan kanan di air hangat, lalu keduanya dimasukkan ke air suam-suam kuku, tangan kiri merasa hangat dan tangan kanan merasa dingin, padahal suhu airnya sama. Karena itu kita memakai termometer.\nTermometer bekerja berdasarkan sifat termometrik, yaitu sifat zat yang berubah teratur ketika suhunya berubah, misalnya volume raksa atau alkohol yang memuai. Raksa dipilih karena mudah terlihat, cepat menyesuaikan suhu, dan memuai teratur; alkohol dipakai untuk suhu sangat rendah karena membeku pada −114 °C. Termometer klinis (badan) berskala 35–42 °C dan memiliki lekukan sempit agar penunjukannya tidak langsung turun. Kini banyak dipakai termometer digital dan inframerah.\nSkala termometer dibuat dengan dua titik tetap: titik tetap bawah (es yang sedang mencair) dan titik tetap atas (air yang sedang mendidih). Jarak di antara keduanya dibagi menjadi bagian-bagian yang sama; pada skala Celsius dibagi 100 bagian.\nSuhu badan normal manusia sekitar 36,5–37,5 °C. Jika lebih dari 37,5 °C, biasanya disebut demam.\nCoba sendiri: mengapa termometer untuk mengukur suhu di kutub memakai alkohol, bukan raksa? (Jawaban: raksa membeku pada −39 °C, alkohol baru membeku pada −114 °C)\nCoba sendiri: sebutkan dua titik tetap pada skala Celsius. (Jawaban: 0 °C untuk es mencair dan 100 °C untuk air mendidih)"
+                },
+                "formula": null
+              },
+              "revision": 3,
+              "chapter_id": "smp7.science.c03",
+              "lesson_id": "smp7.science.c03.l01",
+              "assessment_id": null,
+              "attempt_id": null,
+              "description": {
+                "en": "Temperature, Heat and Expansion",
+                "id": "Suhu, Kalor, dan Pemuaian"
+              }
+            },
+            {
+              "ref": "lesson:course:smp7.science.c07:smp7.science.c07.l01",
+              "kind": "lesson",
+              "course_id": "course",
+              "title": {
+                "en": "Members of the Solar System",
+                "id": "Anggota Tata Surya"
+              },
+              "state": "opened",
+              "date": null,
+              "result": null,
+              "source": {
+                "body": {
+                  "en": "Chapter goal\nIn this chapter you identify objects in space and how they differ, compare the planets using data, explain the Sun's role, and analyse what the Earth's rotation and revolution and the Moon's revolution mean for life on Earth.\nKey questions: What is the difference between a meteor and a meteorite? Which planet has the most moons?\nThe solar system is the Sun at the centre and everything that orbits it because of the Sun's gravity: eight planets and their moons, dwarf planets, asteroids, comets and meteoroids. The inner planets (Mercury, Venus, Earth, Mars) are small and rocky; the outer planets (Jupiter, Saturn, Uranus, Neptune) are large, made mostly of gas, and have rings.\nObject\nFeatures\nPlanet\norbits the Sun, is round and has cleared its orbit of other objects; gives off no light of its own\nDwarf planet\nround and orbits the Sun, but shares its orbit with other objects; e.g. Pluto and Ceres\nMoon (satellite)\naccompanies and orbits a planet; Earth has 1 (the Moon), Mars 2, Saturn more than 200, the most in the solar system\nAsteroid\nsmall irregular rocks, mostly in the asteroid belt between Mars and Jupiter\nComet\na ball of ice and dust on a long oval orbit; grows a tail pointing away from the Sun as it comes close\nMeteoroid, meteor, meteorite\nmeteoroid: a fragment of rock in space; meteor: a meteoroid burning up in the atmosphere (a shooting star); meteorite: the remains that reach the ground\nBesides natural objects there are artificial satellites launched by people, such as Indonesia's Palapa communications satellites (first launched in 1976), weather satellites, GPS navigation satellites and remote-sensing satellites that watch over forests and fires.\nMisconception: “a shooting star is a star that falls.” A shooting star is really a meteor, a small rock burning up as it rubs against the atmosphere. Real stars like the Sun are far bigger than the Earth.\nTry it: list the planets from the one nearest the Sun. (Answer: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune)\nTry it: why has Pluto not been called a planet since 2006? (Answer: its orbit is shared with many other objects in the Kuiper Belt, so it is classed as a dwarf planet)",
+                  "id": "Tujuan bab\nDi bab ini kamu mengenali benda-benda langit dan perbedaannya, membandingkan planet dari datanya, menjelaskan peranan Matahari, serta menganalisis akibat rotasi dan revolusi Bumi dan revolusi Bulan bagi kehidupan di Bumi.\nPertanyaan pemantik: Apa beda meteor dan meteorit? Planet manakah yang memiliki satelit paling banyak?\nTata surya terdiri atas Matahari sebagai pusat dan semua benda langit yang beredar mengelilinginya karena gaya gravitasi Matahari: delapan planet beserta satelitnya, planet kerdil, asteroid, komet, dan meteoroid. Planet dalam (Merkurius, Venus, Bumi, Mars) berukuran kecil dan berbatu; planet luar (Jupiter, Saturnus, Uranus, Neptunus) berukuran besar, sebagian besar tersusun atas gas, dan memiliki cincin.\nBenda langit\nCiri\nPlanet\nberedar mengelilingi Matahari, bulat, dan membersihkan lintasannya dari benda lain; tidak memancarkan cahaya sendiri\nPlanet kerdil\nbulat dan mengelilingi Matahari, tetapi lintasannya masih dilalui benda lain; contoh Pluto dan Ceres\nSatelit\nmengiringi dan mengelilingi planet; Bumi punya 1 (Bulan), Mars 2, Saturnus lebih dari 200, terbanyak di tata surya\nAsteroid\nbatuan kecil tak beraturan, sebagian besar di sabuk asteroid antara Mars dan Jupiter\nKomet\nbola es dan debu berlintasan lonjong; memiliki ekor yang selalu menjauhi Matahari saat mendekatinya\nMeteoroid, meteor, meteorit\nmeteoroid: serpihan batuan di angkasa; meteor: meteoroid yang terbakar di atmosfer (bintang jatuh); meteorit: sisa yang sampai ke permukaan Bumi\nSelain benda alami, ada satelit buatan yang diluncurkan manusia, misalnya satelit komunikasi Palapa milik Indonesia (pertama diluncurkan 1976), satelit cuaca, satelit navigasi GPS, dan satelit penginderaan jauh untuk memantau hutan dan kebakaran.\nSalah kaprah: “bintang jatuh adalah bintang yang benar-benar jatuh.” Bintang jatuh sebenarnya meteor, batuan kecil yang terbakar karena bergesekan dengan atmosfer. Bintang sungguhan seperti Matahari jauh lebih besar daripada Bumi.\nCoba sendiri: urutkan planet dari yang terdekat dengan Matahari. (Jawaban: Merkurius, Venus, Bumi, Mars, Jupiter, Saturnus, Uranus, Neptunus)\nCoba sendiri: mengapa Pluto sejak 2006 tidak lagi disebut planet? (Jawaban: lintasannya masih dilalui banyak benda lain di sabuk Kuiper, sehingga digolongkan planet kerdil)"
+                },
+                "formula": null
+              },
+              "revision": 3,
+              "chapter_id": "smp7.science.c07",
+              "lesson_id": "smp7.science.c07.l01",
+              "assessment_id": null,
+              "attempt_id": null,
+              "description": {
+                "en": "The Earth and the Solar System",
+                "id": "Bumi dan Tata Surya"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "note": "Real staging shape (2026-12-09): five refs on one line or an empty reflection; 4/5 rejected before the fix."
   }
 ]

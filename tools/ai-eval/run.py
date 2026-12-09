@@ -40,6 +40,12 @@ from app.student_discovery import (  # noqa: E402
     evidence_context,
     validate_synthesis,
 )
+from app.student_live_recap import (  # noqa: E402
+    material_facts,
+    parse_recap,
+    quiz_facts,
+    recap_system_prompt,
+)
 from app.teacher_essay_review import (  # noqa: E402
     Criterion,
     EssayTask,
@@ -49,8 +55,8 @@ from app.teacher_essay_review import (  # noqa: E402
 )
 
 CASES = Path(__file__).resolve().parent / "cases"
-FEATURES = ("assistant", "discovery", "activity", "chat_intent", "essay")
-FEATURE_BLOCKS = {"chat_intent": "chat", "activity": "discovery"}
+FEATURES = ("assistant", "discovery", "activity", "chat_intent", "essay", "live_recap")
+FEATURE_BLOCKS = {"chat_intent": "chat", "activity": "discovery", "live_recap": "discovery"}
 
 
 def load(feature: str) -> list[dict]:
@@ -145,6 +151,35 @@ async def run_activity(settings: Settings, case: dict) -> tuple[bool, str]:
     return True, f"{len(text)} chars"
 
 
+async def run_live_recap(settings: Settings, case: dict) -> tuple[bool, str]:
+    """Facts built as the service builds them from a schedule item, notes and quiz rounds."""
+    facts = {
+        **material_facts(case.get("item"), case["locale"]),
+        "teacher_notes": case.get("notes", []),
+        "live_quiz": quiz_facts(case.get("rounds", [])),
+    }
+    client = LlmClient(settings.for_feature("discovery"))
+    answer = await client.complete(
+        system_prompt=recap_system_prompt(facts, case["locale"]),
+        user_message="Write the recap of this live class.",
+        response_format={"type": "json_object"},
+        require_complete=True,
+        feature="eval_live_recap",
+    )
+    try:
+        recap = parse_recap(answer)
+    except ValueError as exc:
+        return False, f"invalid contract: {exc}"
+    text = " ".join([recap["summary"], *recap["keyPoints"], recap["nextStep"]]).casefold()
+    for needle in case.get("must_not_contain", []):
+        if needle.casefold() in text:
+            return False, f"text contains forbidden '{needle}'"
+    expected_any = case.get("must_contain_any", [])
+    if expected_any and not any(n.casefold() in text for n in expected_any):
+        return False, "text misses expected content"
+    return True, f"{len(recap['keyPoints'])} points, {len(text)} chars"
+
+
 async def run_chat_intent(settings: Settings, case: dict) -> tuple[bool, str]:
     client = LlmClient(settings.for_feature("chat"))
     raw = await client.complete(
@@ -219,6 +254,7 @@ RUNNERS = {
     "activity": run_activity,
     "chat_intent": run_chat_intent,
     "essay": run_essay,
+    "live_recap": run_live_recap,
 }
 
 

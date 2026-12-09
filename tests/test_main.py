@@ -3178,6 +3178,16 @@ def test_tool_intent_parser_accepts_operations_brief_alias() -> None:
     assert intent.name == service_tools.INTENT_OPERATIONS_BRIEF
 
 
+def test_tool_intent_parser_accepts_funnel_and_stuck_leads() -> None:
+    # The model fallback returned these names and the parser dropped them to none (eval 2026-12-09).
+    for raw, name in (
+        ('{"intent":"admission_funnel"}', service_tools.INTENT_ADMISSION_FUNNEL),
+        ('{"intent":"leads_funnel"}', service_tools.INTENT_ADMISSION_FUNNEL),
+        ('{"intent":"admission_stuck_leads"}', service_tools.INTENT_ADMISSION_STUCK_LEADS),
+    ):
+        assert service_tools._parse_tool_intent(raw).name == name
+
+
 def test_admin_funnel_question_uses_leads_funnel_tool(monkeypatch) -> None:
     async def fake_get_json(url, authorization, params):
         assert url == "http://admission-service/api/leads/v1/admin/leads/funnel"
