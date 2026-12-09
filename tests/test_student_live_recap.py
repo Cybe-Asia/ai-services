@@ -65,8 +65,8 @@ def setup(monkeypatch):
             raise HTTPException(401, "Student session required")
         state["reads"].append(path)
         if path.endswith("/session"):
-            return {"data": state["session"]}
-        return {"data": {"items": state["items"]}}
+            return state["session"]
+        return {"items": state["items"]}
 
     async def context(settings, authorization, class_id=None):
         if class_id != "SEC-7A":

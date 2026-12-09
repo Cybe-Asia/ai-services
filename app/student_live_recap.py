@@ -150,14 +150,14 @@ async def recap_live_class(
     if not settings.feature_configured("discovery"):
         raise HTTPException(404, "Live recap is not enabled")
     await resolve_student_context(settings, authorization, payload.class_id)
-    data = await learning_data(
+    # learning_data answers the body's `data` object already.
+    session = await learning_data(
         settings,
         authorization,
         f"/api/v1/learning/live/classes/{payload.class_id}/session",
         params={"session_id": payload.session_id},
     )
-    session = data.get("data")
-    if not isinstance(session, dict) or session.get("id") != payload.session_id:
+    if session.get("id") != payload.session_id:
         raise unavailable()
     if session.get("status") != "ended":
         raise HTTPException(409, "This live class has not ended")
@@ -174,9 +174,7 @@ async def recap_live_class(
             "to": str(started + WINDOW_MS),
         },
     )
-    items = (
-        schedule.get("data", {}).get("items") if isinstance(schedule.get("data"), dict) else None
-    )
+    items = schedule.get("items")
     if not isinstance(items, list):
         raise unavailable()
     item = next((i for i in items if isinstance(i, dict) and i.get("id") == meeting), None)
