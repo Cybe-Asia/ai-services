@@ -48,6 +48,7 @@ from app.student_activity import ActivityConclusionRequest, conclude_activity
 from app.student_assistant import StudentAssistantRequest, answer_student
 from app.student_context import resolve_student_context
 from app.student_discovery import DiscoveryRequest, reflect_student
+from app.student_live_recap import RecapRequest, recap_live_class
 from app.teacher_assessment_selection import SelectionRequest, propose_selection
 from app.teacher_chapter_summary import SummaryRequest, summarize_chapter
 from app.teacher_essay_review import (
@@ -431,6 +432,39 @@ async def student_activity_conclusion(
         result = await asyncio.wait_for(conclude_activity(settings, authorization, payload), 28)
     except TimeoutError as exc:
         raise HTTPException(503, "Activity conclusion unavailable") from exc
+    return Response(
+        json.dumps(result), media_type="application/json", headers={"Cache-Control": "no-store"}
+    )
+
+
+@app.post("/api/ai/v1/student/live-recap")
+async def student_live_recap(
+    request: Request,
+    authorization: Optional[str] = AUTH_HEADER,
+    settings: Settings = SETTINGS_DEPENDENCY,
+) -> Response:
+    """A short recap of one ended live class from its published material (cached per class)."""
+
+    async def bounded_body() -> bytes:
+        body = bytearray()
+        async for chunk in request.stream():
+            if len(body) + len(chunk) > 1024:
+                raise HTTPException(413, "Live recap request too large")
+            body.extend(chunk)
+        return bytes(body)
+
+    try:
+        body = await asyncio.wait_for(bounded_body(), 5)
+    except TimeoutError as exc:
+        raise HTTPException(408, "Live recap request timed out") from exc
+    try:
+        payload = RecapRequest.model_validate_json(body)
+    except ValidationError as exc:
+        raise HTTPException(422, "Invalid live recap request") from exc
+    try:
+        result = await asyncio.wait_for(recap_live_class(settings, authorization, payload), 28)
+    except TimeoutError as exc:
+        raise HTTPException(503, "Live recap unavailable") from exc
     return Response(
         json.dumps(result), media_type="application/json", headers={"Cache-Control": "no-store"}
     )

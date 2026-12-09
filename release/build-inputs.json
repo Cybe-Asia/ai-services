@@ -10,8 +10,9 @@
     "app/kibo_agent.py": "675fc79e9a2de70f531e070cd7a477b1c656fabf448739a0b167f13c79f17156",
     "app/learning_client.py": "3323b5cd3b27d79bc5ac0513c3f6b12e548f4345de976e07fbaab50f49b5c035",
     "app/llm_client.py": "0fd95464645d71c44952c9aeeb546837222b592e602f639cc6a8b2b1c47d84d3",
-    "app/main.py": "48aaaa761f3e8454298e84b82f1b8136ff3db624a0c47814295ed49823f3aaaf",
+    "app/main.py": "d17e2082e3eeb8b120073b7688f0f26398b800f7ad3ff66335aeaead1a1c9cb5",
     "app/metrics.py": "e96f5ba8c5397a630de653345bd632ec589b8b38dfaf93dc735c22b86802bf2f",
+    "app/parent_summary.py": "97dbe534a45946a9528f38edad0f765a65ece8336dd1be8d47bc3b1edc24cd23",
     "app/policy.py": "4d69f0fa4436d49a6d37a9dd4a0ba5c23c17c94cbc7d4a59c39b4e59e283c853",
     "app/recitation.py": "1364f561232ea2de4cf8710426967d9899aa4ab817b1b878abccf56643c9f866",
     "app/recitation_align.py": "fb281b76700c043ff770baded60c83185f8bd7165fb05bc9f978193b42e60804",
@@ -22,14 +23,14 @@
     "app/student_assistant.py": "ec265022a37e4e5746bcaad2f1db540049a98afc6a34ea83315679b801b9431b",
     "app/student_context.py": "2614cf6d1dff20fde339ca6b0a15c5766a7019588b2b5bb4ec8c98045fda5d01",
     "app/student_discovery.py": "2d97a7858af09be0b2fb03d9f076712bcaafa952a6b5bdb3b2e462c64e693eb0",
+    "app/student_live_recap.py": "8bedaf1822918d649d2506984e3d2ee5312157562f4208ff4bead3772a9a41df",
     "app/teacher_assessment_selection.py": "71dbedcd0cee854f3216483c433e939ceb7d7fa92c469af6424aceabedbbb03e",
     "app/teacher_chapter_summary.py": "7c201047c0e805ece957e3f55a29a6a82b53a415be9ec4c4c02a3b9fdbc5196f",
     "app/teacher_essay_review.py": "2b946562c281341632586b5eb233ddf7aaa590ef1d7db54c46fd4bc000bc7b11",
     "app/teacher_insight.py": "8b42c365e3ea90bde5a08eca5bb1c8f89aec49ea61fe9b81995c74df6c3e0f19",
     "app/teacher_question_drafts.py": "01f643486d5e18014e710fd53077f1d3d92086766873c49f4977a4e2654cbf2f",
     "app/thread_store.py": "9d8c83fb1dda05129e6d2fffed6a7d3cb08ee1300e7de7acd4dc6290a5077b59",
-    "requirements.txt": "c0d1e589f46a5a02ad707cae72916347874828454ccdab465db28ac67ae27867",
-    "app/parent_summary.py": "97dbe534a45946a9528f38edad0f765a65ece8336dd1be8d47bc3b1edc24cd23"
+    "requirements.txt": "c0d1e589f46a5a02ad707cae72916347874828454ccdab465db28ac67ae27867"
   },
   "scope": "approved current web integration; school-staging; no automatic GitOps or production promotion"
 }
