@@ -183,6 +183,45 @@ def _interventions(raw: Optional[str], choices: dict) -> dict:
     return selected
 
 
+async def _select(client: LlmClient, facts: dict, choices: dict) -> dict:
+    # Input arrays encourage small models to echo the evidence rather than select
+    # one intervention. Keep the only JSON in the prompt an exact key template.
+    message = "\n".join(
+        f"{key}: {signal} choose {' or '.join(choices[key])}" for key, signal in facts.items()
+    )
+    template = json.dumps(dict.fromkeys(choices, "action"), separators=(",", ":"))
+    prompt = (
+        "Coach a teacher. + correct, - missed, oldest first. check_in means requested help. "
+        "Class shows correct/answered. Choose ONE action per row from its options. "
+        "Return only JSON mapping each row ID to your chosen action string. "
+        "No lists or explanations."
+    )
+    deadline = time.monotonic() + 18
+    for instruction in (prompt + " Required format: " + template, prompt):
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            break
+        raw = await client.complete(
+            instruction,
+            message,
+            temperature=0,
+            max_tokens=24 + 12 * len(choices),
+            timeout_seconds=remaining,
+            response_format={"type": "json_object"},
+            require_complete=True,
+            feature="live_teaching",
+        )
+        try:
+            return _interventions(raw, choices)
+        except (ValueError, RecursionError):
+            # One reformulation, sharing the original deadline. Never send a
+            # response back to inference or splice partial answers together.
+            if not raw or deadline - time.monotonic() < 5:
+                break
+    registry.count("live_teaching", "validation_failed")
+    raise ValueError("Invalid intervention format")
+
+
 async def advise(
     settings: Settings, auth: Optional[str], body: LiveRequest, school: Optional[str] = None
 ) -> dict:
@@ -203,36 +242,18 @@ async def advise(
     if settings.ai_provider_base_url is None or CAPACITY.locked():
         raise HTTPException(503, "Advice unavailable")
     facts = {
-        value["code"]: [kind, pattern, value["count"], ALLOWED[kind]]
+        value["code"]: f"{kind} answers={pattern or 'none'} count={value['count']}"
         for (kind, pattern), value in patterns.items()
     }
+    choices = {value["code"]: ALLOWED[kind] for (kind, _), value in patterns.items()}
     if group:
-        facts[group] = [*(f"{hits}/{n}" for _, n, hits, _ in totals), ALLOWED[group]]
-    choices = {code: row[-1] for code, row in facts.items()}
-    prompt = (
-        "Coach a teacher. Each row has evidence then a list of allowed actions. "
-        "+ correct, - missed in time order, check_in requested help. Class shows "
-        "correct/answered. For each key pick ONE action from that row’s list only. "
-        "Output JSON only, same keys, string values."
-    )
+        facts[group] = " ".join(f"{hits}/{n}" for _, n, hits, _ in totals)
+        choices[group] = ALLOWED[group]
     try:
         async with CAPACITY:
-            raw = await LlmClient(settings.for_live_teaching()).complete(
-                prompt,
-                json.dumps(facts, separators=(",", ":")),
-                temperature=0,
-                max_tokens=24 + 12 * len(choices),
-                timeout_seconds=18,
-                response_format={"type": "json_object"},
-                require_complete=True,
-                feature="live_teaching",
-            )
+            client = LlmClient(settings.for_live_teaching())
+            selected = await asyncio.wait_for(_select(client, facts, choices), 18)
     except Exception as exc:
-        raise HTTPException(503, "Advice unavailable") from exc
-    try:
-        selected = _interventions(raw, choices)
-    except (ValueError, RecursionError) as exc:
-        registry.count("live_teaching", "validation_failed")
         raise HTTPException(503, "Advice unavailable") from exc
     if await evidence(settings, auth, body, school) != source:
         registry.count("live_teaching", "evidence_changed")

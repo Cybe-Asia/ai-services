@@ -9,7 +9,7 @@
     "app/entitlements.py": "64a7d7521401545bd0c06a11b9aea5a36502d47bef96fa756066a7295fd461d0",
     "app/kibo_agent.py": "675fc79e9a2de70f531e070cd7a477b1c656fabf448739a0b167f13c79f17156",
     "app/learning_client.py": "d757acdfe8a324f55e696de562b6b8ad5c4c0885b48570618eea0c003fdfc883",
-    "app/live_teaching.py": "7479664dc65763abc8119f3e0516fc2b32566ec1da82bb0c5267b707bca476c9",
+    "app/live_teaching.py": "c678e9c38c69443ca7502982fd51958c7833d2ab783cca99cf27a68b92fcd087",
     "app/llm_client.py": "0fd95464645d71c44952c9aeeb546837222b592e602f639cc6a8b2b1c47d84d3",
     "app/main.py": "174db2d42e4c3067e159fb0a9a911445e2ee031e49c986239cbf96dc6f1897c4",
     "app/metrics.py": "e96f5ba8c5397a630de653345bd632ec589b8b38dfaf93dc735c22b86802bf2f",

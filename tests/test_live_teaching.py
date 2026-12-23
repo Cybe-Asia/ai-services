@@ -63,14 +63,13 @@ def run(monkeypatch, *, role="teacher", revoked=False, stale=False, invalid=Fals
         assert role == "teacher"
         for token in ["Private", "_id", "first", "second", "third", "unlisted", "absent"]:
             assert token not in message
-        facts = json.loads(message)
-        assert facts == {
-            "p0": ["probe", "-", 1, live.ALLOWED["probe"]],
-            "p1": ["probe", "+", 1, live.ALLOWED["probe"]],
-            "p2": ["check_in", "", 1, live.ALLOWED["check_in"]],
-            "group_probe": ["1/2", live.ALLOWED["group_probe"]],
-        }
-        assert kwargs["timeout_seconds"] == 18
+        assert message.splitlines() == [
+            "p0: probe answers=- count=1 choose ask_reason or contrast or recheck",
+            "p1: probe answers=+ count=1 choose ask_reason or contrast or recheck",
+            "p2: check_in answers=none count=1 choose ask_where or pair_example",
+            "group_probe: 1/2 choose ask_reason or recheck or pair_example",
+        ]
+        assert 0 < kwargs["timeout_seconds"] <= 18
         assert kwargs["require_complete"]
         if revoked:
             context["classes"].clear()
@@ -78,7 +77,9 @@ def run(monkeypatch, *, role="teacher", revoked=False, stale=False, invalid=Fals
             session["teaching"]["revision"] += 1
         if invalid:
             return '{"group_probe":"invented"}'
-        return json.dumps({k: v[-1][-1] for k, v in facts.items()})
+        return json.dumps({
+            "p0": "recheck", "p1": "contrast", "p2": "pair_example", "group_probe": "pair_example"
+        })
 
     monkeypatch.setattr(live, "learning_data", read)
     monkeypatch.setattr(live.LlmClient, "complete", complete)
@@ -148,3 +149,39 @@ def test_unrelated_provider_settings_are_unchanged(url, model, protocol):
         _env_file=None, ai_provider_base_url=url, ai_provider_protocol=protocol, ai_model=model
     )
     assert settings.for_live_teaching() is settings
+
+
+@pytest.mark.parametrize(
+    "kind,signal,group",
+    [
+        ("check_in", "none", None),
+        ("check_in", "+", "1/1"),
+        ("probe", "-", "0/1"),
+    ],
+)
+def test_short_live_prompts_and_one_strict_retry(monkeypatch, kind, signal, group):
+    facts = {"p0": f"{kind} answers={signal} count=1"}
+    choices = {"p0": live.ALLOWED[kind]}
+    if group:
+        facts["group_probe"] = group
+        choices["group_probe"] = live.ALLOWED["group_probe"]
+    result = {key: options[-1] for key, options in choices.items()}
+    calls = []
+
+    async def complete(self, instruction, message, **kwargs):
+        calls.append(kwargs["timeout_seconds"])
+        assert message.splitlines()[0] == f"p0: {facts['p0']} choose {' or '.join(choices['p0'])}"
+        if group:
+            assert message.splitlines()[1].startswith(f"group_probe: {group} choose ")
+        assert "[" not in message
+        if len(calls) == 1:
+            template = instruction.split("Required format: ")[1]
+            assert json.loads(template) == dict.fromkeys(choices, "action")
+            return json.dumps({"p0": [kind, signal, 1, choices["p0"]]})
+        assert "Required format" not in instruction
+        return json.dumps(result)
+
+    monkeypatch.setattr(live.LlmClient, "complete", complete)
+    client = live.LlmClient(Settings(_env_file=None))
+    assert asyncio.run(live._select(client, facts, choices)) == result
+    assert len(calls) == 2 and 0 < calls[1] <= calls[0] <= 18

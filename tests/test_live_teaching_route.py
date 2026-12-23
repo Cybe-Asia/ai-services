@@ -129,9 +129,8 @@ def test_gateway_and_learning_are_separate_and_rechecked(
             assert request.headers["x-ai-data-tier"] == "sovereign"
             assert get_settings().ai_model == "qwen3:4b"
             assert get_settings().ai_data_tier == "standard"
-        assert json.loads(message) == {
-            "p0": ["check_in", "", 1, ["ask_where", "pair_example"]]
-        }
+        assert message == "p0: check_in answers=none count=1 choose ask_where or pair_example"
+        assert payload["messages"][0]["content"].endswith('Required format: {"p0":"action"}')
         assert b"Private" not in request.content and b"-test" not in request.content
         content = '<think>hidden</think>\n```json\n{"p0":"ask_where"}\n```'
         choice = {"finish_reason": "stop", "message": {"content": content}}
