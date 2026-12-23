@@ -1,0 +1,237 @@
+"""Teaching prompts from the current class. Only anonymous response patterns reach inference."""
+
+import asyncio
+import json
+import time
+from typing import Optional
+
+from fastapi import HTTPException
+from pydantic import BaseModel, ConfigDict, Field
+
+from app.config import Settings
+from app.learning_client import learning_data
+from app.llm_client import LlmClient
+
+ID = r"^[A-Za-z0-9_-][A-Za-z0-9_.:-]{0,127}$"
+CAPACITY = asyncio.Semaphore(2)
+
+
+class LiveRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    class_id: str = Field(pattern=ID)
+    course_id: str = Field(pattern=ID)
+    session_id: str = Field(pattern=ID)
+
+
+# The model selects a grounded teaching intervention. The client owns the translated wording.
+ALLOWED = {
+    "check_in": ["ask_where", "pair_example"],
+    "retry": ["contrast", "walkthrough", "pair_example"],
+    "probe": ["ask_reason", "contrast", "recheck"],
+    "extend": ["transfer", "ask_reason"],
+    "group_retry": ["walkthrough", "contrast", "pair_example"],
+    "group_probe": ["ask_reason", "recheck", "pair_example"],
+    "group_extend": ["transfer", "ask_reason"],
+}
+
+
+def snapshot(context: dict, session: dict, body: LiveRequest) -> dict:
+    role = context["role"]
+    actor = context["actor"]
+    if role not in {"owner", "teacher"} or actor["role"] != role:
+        raise HTTPException(403, "Staff required")
+    roster = next((c for c in context["classes"] if c["id"] == body.class_id), None)
+    if not roster:
+        raise HTTPException(403, "Class unavailable")
+    who = f"{role}:{actor['id']}:{body.class_id}"
+    members = {p["participantId"]: p["role"] for p in session["participants"]}
+    if (
+        session["id"] != body.session_id
+        or session["classId"] != body.class_id
+        or session["courseId"] != body.course_id
+        or members.get(who) != role
+    ):
+        raise HTTPException(403, "Session unavailable")
+    if session["status"] != "active" or session["closing"]:
+        raise HTTPException(409, "Session closed")
+    students = {f"student:{s['id']}:{body.class_id}" for s in roster["students"]}
+    joined = {p for p in students if members.get(p) == "student"}
+    teaching = session["teaching"]
+    help_ids = set(session.get("hands", [])) | {
+        p["participantId"]
+        for p in teaching["progress"]
+        if p["state"] == "help" and p["revision"] == teaching["revision"]
+    }
+    rounds = session["quizRounds"][-5:]
+    answers: dict[str, list] = {}
+    totals = []
+    for row in rounds:
+        correct = row["correct"]
+        if type(correct) is not int or correct not in range(len(row["options"])):
+            raise HTTPException(409, "Incomplete key")
+        valid = {
+            a["participantId"]: a["option"] == correct
+            for a in row["answers"]
+            if a["participantId"] in joined and a["option"] in range(len(row["options"]))
+        }
+        for student, matched in valid.items():
+            answers.setdefault(student, []).append((row["id"], matched))
+        if valid:
+            totals.append((row["id"], len(valid), sum(valid.values()), row["closed"]))
+    return {
+        "revision": teaching["revision"],
+        "help": sorted(joined & help_ids),
+        "answers": answers,
+        "totals": totals,
+    }
+
+
+async def evidence(settings: Settings, auth: Optional[str], body: LiveRequest) -> dict:
+    context = await learning_data(
+        settings, auth, "/api/v1/learning/context", subject="Teacher"
+    )
+    if context.get("role") not in {"teacher", "owner"}:
+        raise HTTPException(403, "Staff required")
+    session = await learning_data(
+        settings,
+        auth,
+        f"/api/v1/learning/live/classes/{body.class_id}/session",
+        {"session_id": body.session_id},
+        subject="Teacher",
+        max_bytes=4194304,
+    )
+    try:
+        return snapshot(context, session, body)
+    except (TypeError, KeyError, ValueError) as exc:
+        raise HTTPException(503, "Source unavailable") from exc
+
+
+def profiles(source: dict) -> tuple[dict, list]:
+    """Group by response patterns, including nonresponses only for explicit help."""
+    items = []
+    patterns = {}
+    for student in sorted(set(source["answers"]) | set(source["help"])):
+        rows = source["answers"].get(student, [])
+        misses = [qid for qid, hit in rows if not hit]
+        if student in source["help"]:
+            kind = "check_in"
+        elif len(misses) >= 2:
+            kind = "retry"
+        elif not misses and len(rows) >= 2:
+            kind = "extend"
+        else:
+            kind = "probe"
+        pattern = "".join("+" if hit else "-" for _, hit in rows)
+        # Never send a pseudonym, name or prompt. Students with the same evidence
+        # receive the same intervention, without conflating opposite trajectories.
+        bucket = (kind, pattern)
+        if bucket not in patterns:
+            patterns[bucket] = {"code": f"p{len(patterns)}", "count": 0}
+        patterns[bucket]["count"] += 1
+        items.append(
+            {
+                "code": patterns[bucket]["code"],
+                "participantId": student,
+                "kind": kind,
+                "rounds": misses or [qid for qid, _ in rows],
+                "responded": len(rows),
+                "missed": len(misses),
+            }
+        )
+    return patterns, items
+
+
+def _unique_keys(pairs: list) -> dict:
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("Conflicting interventions")
+    return result
+
+
+def _interventions(raw: Optional[str], choices: dict) -> dict:
+    """Local gateway models can fence JSON even when JSON mode is requested."""
+    text = (raw or "").strip()
+    if text.startswith("```"):
+        lines = text.splitlines()
+        if len(lines) < 3 or lines[0].lower() not in {"```json", "```"} or lines[-1] != "```":
+            raise ValueError("Invalid intervention format")
+        text = "\n".join(lines[1:-1])
+    selected = json.loads(text, object_pairs_hook=_unique_keys)
+    if not isinstance(selected, dict) or selected.keys() != choices.keys():
+        raise ValueError("Incomplete interventions")
+    if any(selected[k] not in choices[k] for k in choices):
+        raise ValueError("Unsupported intervention")
+    return selected
+
+
+async def advise(settings: Settings, auth: Optional[str], body: LiveRequest) -> dict:
+    source = await evidence(settings, auth, body)
+    patterns, items = profiles(source)
+    totals = source["totals"]
+    if not items:
+        raise HTTPException(409, "No learning evidence")
+    group = None
+    if totals:
+        _, count, correct, _ = totals[-1]
+        if count >= 3 and correct * 2 < count:
+            group = "group_retry"
+        elif count >= 3 and correct == count:
+            group = "group_extend"
+        else:
+            group = "group_probe"
+    if settings.ai_provider_base_url is None or CAPACITY.locked():
+        raise HTTPException(503, "Advice unavailable")
+    choices = {value["code"]: ALLOWED[kind] for (kind, _), value in patterns.items()}
+    if group:
+        choices[group] = ALLOWED[group]
+    facts = {
+        "recent_class_checks": [
+            {"answered": n, "matched": hits, "closed": done} for _, n, hits, done in totals
+        ],
+        "response_patterns": {
+            value["code"]: {"signal": kind, "sequence": pattern, "count": value["count"]}
+            for (kind, pattern), value in patterns.items()
+        },
+        "choices": choices,
+    }
+    prompt = (
+        "Coach a teacher during a lesson. Compare recent response patterns in time order. "
+        "+ means matching the key, - means not matching. A check_in is an explicit request. "
+        "Choose one intervention per key in choices from its allowed values. "
+        "Use contrast to compare options, walkthrough for repeated difficulty, "
+        "recheck when evidence is thin, ask_reason to invite explanation, "
+        "ask_where for clarification, pair_example to model together, transfer for application. "
+        "Do not grade, diagnose or infer from absence. Return just a JSON object mapping every "
+        "key of choices to a single allowed string. No Markdown or explanation."
+    )
+    try:
+        async with CAPACITY:
+            raw = await LlmClient(settings).complete(
+                prompt,
+                json.dumps(facts),
+                temperature=0,
+                max_tokens=min(1600, 80 + 16 * len(choices)),
+                timeout_seconds=12,
+                response_format={"type": "json_object"},
+                require_complete=True,
+                feature="live_teaching",
+            )
+        selected = _interventions(raw, choices)
+    except Exception as exc:
+        raise HTTPException(503, "Advice unavailable") from exc
+    if await evidence(settings, auth, body) != source:
+        raise HTTPException(409, "Evidence changed")
+    for item in items:
+        item["action"] = selected[item.pop("code")]
+    return {
+        "sessionId": body.session_id,
+        "classId": body.class_id,
+        "revision": source["revision"],
+        "generatedAt": int(time.time() * 1000),
+        "action": selected[group] if group else None,
+        "students": items,
+        "rounds": [
+            {"id": qid, "responded": n, "matched": hit, "closed": done}
+            for qid, n, hit, done in totals
+        ],
+    }

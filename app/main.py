@@ -16,6 +16,7 @@ from app.auth_context import AdminContext, resolve_admin_context
 from app.config import Settings, get_settings
 from app.document_analysis import DocumentAnalysisResponse, analyze_birth_certificate
 from app.entitlements import ModuleDisabled
+from app.live_teaching import LiveRequest, advise
 from app.llm_client import LlmClient
 from app.metrics import registry
 from app.parent_summary import ParentSummaryRequest
@@ -528,6 +529,38 @@ async def _stream_student_answer(
         yield _sse_event("error", {"status": status_code})
     finally:
         task.cancel()
+
+
+@app.post("/api/ai/v1/teacher/live-teaching")
+async def live_teaching(
+    request: Request,
+    authorization: Optional[str] = AUTH_HEADER,
+    settings: Settings = SETTINGS_DEPENDENCY,
+) -> Response:
+    async def read_scope() -> LiveRequest:
+        data = bytearray()
+        async for chunk in request.stream():
+            if len(data) + len(chunk) > 1024:
+                raise HTTPException(413, "Oversized request")
+            data.extend(chunk)
+        return LiveRequest.model_validate_json(data)
+
+    async def authorized_advice(scope: LiveRequest) -> dict:
+        await entitlements.require_for_learning_caller(settings, authorization)
+        return await advise(settings, authorization, scope)
+
+    try:
+        scope = await asyncio.wait_for(read_scope(), 5)
+        result = await asyncio.wait_for(authorized_advice(scope), 22)
+    except ValidationError as exc:
+        raise HTTPException(400, "Invalid session") from exc
+    except asyncio.TimeoutError as exc:
+        raise HTTPException(503, "Advice unavailable") from exc
+    return Response(
+        content=json.dumps(result),
+        media_type="application/json",
+        headers={"Cache-Control": "private, no-store"},
+    )
 
 
 @app.post("/api/ai/v1/teacher/essay-review")

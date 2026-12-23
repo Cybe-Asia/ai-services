@@ -25,6 +25,8 @@ async def learning_data(
     params: Optional[dict[str, str]] = None,
     subject: str = "Student",
     base: Optional[str] = None,
+    *,
+    max_bytes: int = 1048576,
 ) -> dict:
     """One bounded JSON read from Learning (or `base`, an owner with the same origin rules) as
     the caller; `subject` names the role in errors."""
@@ -58,7 +60,7 @@ async def learning_data(
                     raise HTTPException(503, f"{subject} source unavailable")
                 body = bytearray()
                 async for chunk in response.aiter_bytes(chunk_size=16384):
-                    if len(body) + len(chunk) > 1048576:
+                    if len(body) + len(chunk) > max_bytes:
                         raise HTTPException(503, f"{subject} source unavailable")
                     body.extend(chunk)
                 payload = json.loads(body)
