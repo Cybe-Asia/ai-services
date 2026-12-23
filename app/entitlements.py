@@ -81,10 +81,12 @@ async def require_module(settings: Settings, tenant: str, module: str = MODULE) 
         raise ModuleDisabled(module)
 
 
-async def require_for_learning_caller(settings: Settings, authorization: Optional[str]) -> None:
+async def require_for_learning_caller(
+    settings: Settings, authorization: Optional[str], school: Optional[str] = None
+) -> None:
     """Teacher routes: the tenant of the caller's Learning context, as Learning resolves it."""
     data = await learning_data(
-        settings, authorization, "/api/v1/learning/context", subject="Teacher"
+        settings, authorization, "/api/v1/learning/context", subject="Teacher", school=school
     )
     tenant = data.get("tenant_id")
     if not isinstance(tenant, str) or not tenant:

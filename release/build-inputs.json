@@ -6,12 +6,12 @@
     "app/auth_context.py": "510205badf7b6c00e9227bf23f19503bf158992fc1aab70352b17779a9049b7f",
     "app/config.py": "5dbdbdbce323aa5213cb9836b7f623dda4c09f80b528c86c15498e54873d43b6",
     "app/document_analysis.py": "dbd77620d4dd62c58bc39b5b06364ddcf844817f1d45cee70dcb46f2ca0bbf33",
-    "app/entitlements.py": "4f11d6f9bde82360722c2f7286067b817144f5cf339d0b455a86e7302466a5ec",
+    "app/entitlements.py": "64a7d7521401545bd0c06a11b9aea5a36502d47bef96fa756066a7295fd461d0",
     "app/kibo_agent.py": "675fc79e9a2de70f531e070cd7a477b1c656fabf448739a0b167f13c79f17156",
-    "app/learning_client.py": "d78a20b35f036dba19695b58a5b2b127a3c52fdcbc889b0ee4bd613e9d00b0c2",
-    "app/live_teaching.py": "da8b8bb34b17db34aa2be309ac4bcf116143e88f9c507b5bc663ee98fd8fcf25",
+    "app/learning_client.py": "d757acdfe8a324f55e696de562b6b8ad5c4c0885b48570618eea0c003fdfc883",
+    "app/live_teaching.py": "83f0e444d25d246b098bd3b0016f83ac406e63bb1a32c07c87b43f43ccf0d1bd",
     "app/llm_client.py": "0fd95464645d71c44952c9aeeb546837222b592e602f639cc6a8b2b1c47d84d3",
-    "app/main.py": "cebd03ebbb39acf05b96533da932563745497d2e9c0188eb0975d2770561f52e",
+    "app/main.py": "ad2155a212d4c2b4327c0222320e07d2ff49ea8100362e06470fdce6e5cf2f8a",
     "app/metrics.py": "e96f5ba8c5397a630de653345bd632ec589b8b38dfaf93dc735c22b86802bf2f",
     "app/parent_summary.py": "97dbe534a45946a9528f38edad0f765a65ece8336dd1be8d47bc3b1edc24cd23",
     "app/policy.py": "4d69f0fa4436d49a6d37a9dd4a0ba5c23c17c94cbc7d4a59c39b4e59e283c853",
@@ -31,7 +31,7 @@
     "app/teacher_insight.py": "8b42c365e3ea90bde5a08eca5bb1c8f89aec49ea61fe9b81995c74df6c3e0f19",
     "app/teacher_question_drafts.py": "01f643486d5e18014e710fd53077f1d3d92086766873c49f4977a4e2654cbf2f",
     "app/thread_store.py": "9d8c83fb1dda05129e6d2fffed6a7d3cb08ee1300e7de7acd4dc6290a5077b59",
-    "requirements.txt": "c0d1e589f46a5a02ad707cae72916347874828454ccdab465db28ac67ae27867"
+    "requirements.txt": "8b0d0463886bfd0b16a4fadd8327a367f3e4a5f5333cfa159437769cfad033f1"
   },
   "scope": "approved current web integration; school-staging; no automatic GitOps or production promotion"
 }

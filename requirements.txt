@@ -5,9 +5,9 @@ pydantic-settings==2.7.1
 redis==5.2.1
 uvicorn[standard]==0.34.0
 Pillow==13.0.0
-pypdf==6.21.4
+pypdf==7.2.0
 pypdfium2==4.30.0
 faster-whisper==1.2.1
 ctranslate2==4.8.3
-av==19.0.1
+av==19.0.2
 numpy==2.5.4

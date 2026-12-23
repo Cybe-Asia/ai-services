@@ -27,6 +27,7 @@ async def learning_data(
     base: Optional[str] = None,
     *,
     max_bytes: int = 1048576,
+    school: Optional[str] = None,
 ) -> dict:
     """One bounded JSON read from Learning (or `base`, an owner with the same origin rules) as
     the caller; `subject` names the role in errors."""
@@ -46,6 +47,7 @@ async def learning_data(
                     "Authorization": authorization,
                     "Accept": "application/json",
                     "Accept-Encoding": "identity",
+                    **({"X-Learning-School": school} if school and not base else {}),
                 },
                 params=params,
             ) as response:

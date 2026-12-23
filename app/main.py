@@ -1,5 +1,6 @@
 import asyncio
 import json
+import re
 import secrets
 from collections.abc import AsyncIterator
 from datetime import datetime
@@ -546,8 +547,13 @@ async def live_teaching(
         return LiveRequest.model_validate_json(data)
 
     async def authorized_advice(scope: LiveRequest) -> dict:
-        await entitlements.require_for_learning_caller(settings, authorization)
-        return await advise(settings, authorization, scope)
+        school = request.headers.get("X-Learning-School")
+        if school is not None and not re.fullmatch(
+            r"(?:[A-Za-z0-9_-]{1,64}:)?[A-Za-z0-9_-]{1,64}", school
+        ):
+            raise HTTPException(400, "Invalid school")
+        await entitlements.require_for_learning_caller(settings, authorization, school)
+        return await advise(settings, authorization, scope, school)
 
     try:
         scope = await asyncio.wait_for(read_scope(), 5)

@@ -72,6 +72,7 @@ def test_gateway_and_learning_are_separate_and_rechecked(configured_client, monk
         if request.url.host == "learning.test":
             assert request.method == "GET"
             assert request.headers["authorization"] == "Bearer school-test"
+            assert request.headers["x-learning-school"] == "selected"
             if request.url.path == "/api/v1/learning/context":
                 data = {
                     "tenant_id": "TENANT-TEST",
@@ -100,6 +101,7 @@ def test_gateway_and_learning_are_separate_and_rechecked(configured_client, monk
                 }
             return httpx.Response(200, json={"data": data})
 
+        assert "x-learning-school" not in request.headers
         assert str(request.url) == "https://gateway.test/v1/chat/completions"
         assert request.method == "POST"
         assert request.headers["authorization"] == "Bearer provider-test"
@@ -119,7 +121,8 @@ def test_gateway_and_learning_are_separate_and_rechecked(configured_client, monk
 
     monkeypatch.setattr(httpx.AsyncHTTPTransport, "handle_async_request", downstream)
     response = configured_client.post(
-        ROUTE, json=SCOPE, headers={"Authorization": "Bearer school-test"}
+        ROUTE, json=SCOPE,
+        headers={"Authorization": "Bearer school-test", "X-Learning-School": "selected"},
     )
     assert response.status_code == 200
     assert response.headers["cache-control"] == "private, no-store"

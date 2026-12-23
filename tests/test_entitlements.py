@@ -113,7 +113,7 @@ def test_the_admin_tenants_come_from_the_session(monkeypatch):
 
 
 def test_teacher_routes_answer_the_module_disabled_contract(monkeypatch):
-    async def context(settings, authorization, path, subject):
+    async def context(settings, authorization, path, subject, school=None):
         assert path == "/api/v1/learning/context"
         return {"role": "teacher", "tenant_id": "TENANT-002"}
 

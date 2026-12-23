@@ -86,9 +86,11 @@ def snapshot(context: dict, session: dict, body: LiveRequest) -> dict:
     }
 
 
-async def evidence(settings: Settings, auth: Optional[str], body: LiveRequest) -> dict:
+async def evidence(
+    settings: Settings, auth: Optional[str], body: LiveRequest, school: Optional[str] = None
+) -> dict:
     context = await learning_data(
-        settings, auth, "/api/v1/learning/context", subject="Teacher"
+        settings, auth, "/api/v1/learning/context", subject="Teacher", school=school
     )
     if context.get("role") not in {"teacher", "owner"}:
         raise HTTPException(403, "Staff required")
@@ -97,7 +99,7 @@ async def evidence(settings: Settings, auth: Optional[str], body: LiveRequest) -
         auth,
         f"/api/v1/learning/live/classes/{body.class_id}/session",
         {"session_id": body.session_id},
-        subject="Teacher",
+        subject="Teacher", school=school,
         max_bytes=4194304,
     )
     try:
@@ -164,8 +166,10 @@ def _interventions(raw: Optional[str], choices: dict) -> dict:
     return selected
 
 
-async def advise(settings: Settings, auth: Optional[str], body: LiveRequest) -> dict:
-    source = await evidence(settings, auth, body)
+async def advise(
+    settings: Settings, auth: Optional[str], body: LiveRequest, school: Optional[str] = None
+) -> dict:
+    source = await evidence(settings, auth, body, school)
     patterns, items = profiles(source)
     totals = source["totals"]
     if not items:
@@ -219,7 +223,7 @@ async def advise(settings: Settings, auth: Optional[str], body: LiveRequest) -> 
         selected = _interventions(raw, choices)
     except Exception as exc:
         raise HTTPException(503, "Advice unavailable") from exc
-    if await evidence(settings, auth, body) != source:
+    if await evidence(settings, auth, body, school) != source:
         raise HTTPException(409, "Evidence changed")
     for item in items:
         item["action"] = selected[item.pop("code")]
