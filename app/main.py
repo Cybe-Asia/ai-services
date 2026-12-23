@@ -557,7 +557,7 @@ async def live_teaching(
 
     try:
         scope = await asyncio.wait_for(read_scope(), 5)
-        result = await asyncio.wait_for(authorized_advice(scope), 22)
+        result = await asyncio.wait_for(authorized_advice(scope), 26)
     except ValidationError as exc:
         raise HTTPException(400, "Invalid session") from exc
     except asyncio.TimeoutError as exc:

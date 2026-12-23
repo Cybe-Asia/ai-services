@@ -44,7 +44,19 @@ def configured_client(monkeypatch, tmp_path):
         entitlements._cache.clear()
 
 
-def test_gateway_and_learning_are_separate_and_rechecked(configured_client, monkeypatch):
+@pytest.mark.parametrize(
+    "origin,model",
+    [
+        ("https://gateway.test/v1", "qwen3:4b"),
+        ("http://ai-gateway.ai-platform:8080/v1", "cybe-fast"),
+    ],
+)
+def test_gateway_and_learning_are_separate_and_rechecked(
+    configured_client, monkeypatch, origin, model
+):
+    monkeypatch.setenv("AI_PROVIDER_BASE_URL", origin)
+    monkeypatch.setenv("AI_DATA_TIER", "standard")
+    get_settings.cache_clear()
     calls = []
     trusted_files = []
     original = ssl.create_default_context
@@ -102,17 +114,23 @@ def test_gateway_and_learning_are_separate_and_rechecked(configured_client, monk
             return httpx.Response(200, json={"data": data})
 
         assert "x-learning-school" not in request.headers
-        assert str(request.url) == "https://gateway.test/v1/chat/completions"
+        assert str(request.url) == origin + "/chat/completions"
         assert request.method == "POST"
         assert request.headers["authorization"] == "Bearer provider-test"
         payload = json.loads(request.content)
-        assert payload["model"] == "qwen3:4b"
+        assert payload["model"] == model
         assert payload["response_format"] == {"type": "json_object"}
-        assert payload["think"] is False
         message = payload["messages"][1]["content"]
-        assert message.endswith(" /no_think")
-        assert json.loads(message.removesuffix(" /no_think"))["choices"] == {
-            "p0": ["ask_where", "pair_example"]
+        if model == "qwen3:4b":
+            assert payload["think"] is False
+            assert message.endswith(" /no_think")
+            message = message.removesuffix(" /no_think")
+        else:
+            assert request.headers["x-ai-data-tier"] == "sovereign"
+            assert get_settings().ai_model == "qwen3:4b"
+            assert get_settings().ai_data_tier == "standard"
+        assert json.loads(message) == {
+            "p0": ["check_in", "", 1, ["ask_where", "pair_example"]]
         }
         assert b"Private" not in request.content and b"-test" not in request.content
         content = '<think>hidden</think>\n```json\n{"p0":"ask_where"}\n```'

@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.config import Settings
 from app.learning_client import learning_data
 from app.llm_client import LlmClient
+from app.metrics import registry
 
 ID = r"^[A-Za-z0-9_-][A-Za-z0-9_.:-]{0,127}$"
 CAPACITY = asyncio.Semaphore(2)
@@ -140,7 +141,23 @@ def profiles(source: dict) -> tuple[dict, list]:
                 "missed": len(misses),
             }
         )
-    return patterns, items
+    if len(patterns) <= 8:
+        return patterns, items
+
+    # Bound inference by eight profiles even with a different trajectory for
+    # every student. Keep the full evidence in the teacher's response. For the
+    # model retain the signal (derived from all answers) and latest result.
+    compact = {}
+    remap = {}
+    for (kind, pattern), value in patterns.items():
+        key = (kind, pattern[-1:])
+        if key not in compact:
+            compact[key] = {"code": f"p{len(compact)}", "count": 0}
+        compact[key]["count"] += value["count"]
+        remap[value["code"]] = compact[key]["code"]
+    for item in items:
+        item["code"] = remap[item["code"]]
+    return compact, items
 
 
 def _unique_keys(pairs: list) -> dict:
@@ -185,46 +202,42 @@ async def advise(
             group = "group_probe"
     if settings.ai_provider_base_url is None or CAPACITY.locked():
         raise HTTPException(503, "Advice unavailable")
-    choices = {value["code"]: ALLOWED[kind] for (kind, _), value in patterns.items()}
-    if group:
-        choices[group] = ALLOWED[group]
     facts = {
-        "recent_class_checks": [
-            {"answered": n, "matched": hits, "closed": done} for _, n, hits, done in totals
-        ],
-        "response_patterns": {
-            value["code"]: {"signal": kind, "sequence": pattern, "count": value["count"]}
-            for (kind, pattern), value in patterns.items()
-        },
-        "choices": choices,
+        value["code"]: [kind, pattern, value["count"], ALLOWED[kind]]
+        for (kind, pattern), value in patterns.items()
     }
+    if group:
+        facts[group] = [*(f"{hits}/{n}" for _, n, hits, _ in totals), ALLOWED[group]]
+    choices = {code: row[-1] for code, row in facts.items()}
     prompt = (
-        "Coach a teacher during a lesson. Compare recent response patterns in time order. "
-        "+ means matching the key, - means not matching. A check_in is an explicit request. "
-        "Choose one intervention per key in choices from its allowed values. "
-        "Use contrast to compare options, walkthrough for repeated difficulty, "
-        "recheck when evidence is thin, ask_reason to invite explanation, "
-        "ask_where for clarification, pair_example to model together, transfer for application. "
-        "Do not grade, diagnose or infer from absence. Return just a JSON object mapping every "
-        "key of choices to a single allowed string. No Markdown or explanation."
+        "Coach a teacher. Each row has evidence then a list of allowed actions. "
+        "+ correct, - missed in time order, check_in requested help. Class shows "
+        "correct/answered. For each key pick ONE action from that row’s list only. "
+        "Output JSON only, same keys, string values."
     )
     try:
         async with CAPACITY:
-            raw = await LlmClient(settings).complete(
+            raw = await LlmClient(settings.for_live_teaching()).complete(
                 prompt,
-                json.dumps(facts),
+                json.dumps(facts, separators=(",", ":")),
                 temperature=0,
-                max_tokens=min(1600, 80 + 16 * len(choices)),
-                timeout_seconds=12,
+                max_tokens=24 + 12 * len(choices),
+                timeout_seconds=18,
                 response_format={"type": "json_object"},
                 require_complete=True,
                 feature="live_teaching",
             )
-        selected = _interventions(raw, choices)
     except Exception as exc:
         raise HTTPException(503, "Advice unavailable") from exc
+    try:
+        selected = _interventions(raw, choices)
+    except (ValueError, RecursionError) as exc:
+        registry.count("live_teaching", "validation_failed")
+        raise HTTPException(503, "Advice unavailable") from exc
     if await evidence(settings, auth, body, school) != source:
+        registry.count("live_teaching", "evidence_changed")
         raise HTTPException(409, "Evidence changed")
+    registry.count("live_teaching", "ok")
     for item in items:
         item["action"] = selected[item.pop("code")]
     return {

@@ -179,6 +179,23 @@ class Settings(BaseSettings):
             }
         )
 
+    def for_live_teaching(self) -> "Settings":
+        """Select the non-reasoning sovereign model on the internal CYBE gateway only."""
+        gateway = self.ai_provider_base_url
+        if (
+            self.ai_provider_protocol == "openai_compatible"
+            and self.ai_model in {"qwen3:4b", "cybe-fast"}
+            and gateway is not None
+            and gateway.host in {
+                "ai-gateway.ai-platform",
+                "ai-gateway.ai-platform.svc",
+                "ai-gateway.ai-platform.svc.cluster.local",
+            }
+            and (gateway.path or "").rstrip("/") == "/v1"
+        ):
+            return self.model_copy(update={"ai_model": "cybe-fast", "ai_data_tier": "sovereign"})
+        return self
+
     def for_discovery(self) -> "Settings":
         """Provider settings for Discovery reflection and the Arena conclusion."""
         return self.for_feature("discovery")
