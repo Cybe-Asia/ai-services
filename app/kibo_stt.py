@@ -70,14 +70,20 @@ def transcribe(model, data: bytes) -> list[dict]:
     segments, _ = model.transcribe(
         audio, beam_size=1, vad_filter=True, condition_on_previous_text=False
     )
+    duration = len(audio) / 16_000
     output = []
     for segment in segments:
         text = segment.text.strip()
         start, end = float(segment.start), float(segment.end)
         if not text:
             continue
-        if not (math.isfinite(end) and 0 <= start < end <= len(audio) / 16_000 + 1):
+        if not (math.isfinite(end) and 0 <= start < end):
             raise ValueError("Invalid timestamp")
+        # Whisper can extend the last segment into padding. Keep the part that
+        # overlaps real samples and never create a replay link beyond this clip.
+        if start >= duration:
+            continue
+        end = min(end, duration)
         if len(text) > 1000 or len(output) >= 1000:
             raise ValueError("Oversized transcript")
         output.append({"start": start, "end": end, "text": text})

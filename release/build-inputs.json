@@ -33,7 +33,7 @@
     "app/thread_store.py": "9d8c83fb1dda05129e6d2fffed6a7d3cb08ee1300e7de7acd4dc6290a5077b59",
     "requirements.txt": "8b0d0463886bfd0b16a4fadd8327a367f3e4a5f5333cfa159437769cfad033f1",
     "app/kibo_learning.py": "56c6258df9be079e484b5d410ae47311aec766f4ed962cad70f9eb7825f6813a",
-    "app/kibo_stt.py": "cc9e6f460cf4e67d7a395bd20803000e275d285dab8ca2c1511657c9afe4a06d"
+    "app/kibo_stt.py": "018f52e4af5bf305d92565dae867d321716983f1b7e4f3a46712f48b32d94e65"
   },
   "scope": "approved current web integration; school-staging; no automatic GitOps or production promotion"
 }
