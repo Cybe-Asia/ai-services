@@ -71,3 +71,48 @@ def test_oral_requires_sovereign_gateway(monkeypatch):
         )
         assert reply.status_code == 503
         assert reply.json()["detail"] == "Private provider unavailable"
+
+
+def test_only_standalone_fraction_equations_are_normalized():
+    from app.kibo_learning import fraction_claim
+
+    for snippet in [
+        "two quarters of an hour",
+        "one and one half equals two quarters",
+        "not two quarters equal one half",
+        "one half equals two quarters?",
+    ]:
+        assert fraction_claim(snippet) is None
+    assert fraction_claim("three quarters equal one half.")["kesimpulan"].endswith("keliru.")
+    assert fraction_claim("Two-thirds are equivalent to four sixths.")["kesimpulan"].endswith(
+        "benar."
+    )
+
+
+def test_indonesian_fraction_verdict_uses_exact_arithmetic(monkeypatch):
+    import asyncio
+
+    import pytest
+
+    from app.kibo_learning import Job, infer
+
+    step = "Bagaimana kamu membandingkan kedua pecahan dengan gambar?"
+
+    async def answer(*args, **kwargs):
+        assert "2/4 = 1/2" in kwargs["system_prompt"]
+        assert "quarters" not in kwargs["system_prompt"]
+        return json.dumps({"summary": "kuadran", "key_points": ["1/2 = 0"], "next_step": step})
+
+    monkeypatch.setattr("app.kibo_learning.LlmClient.complete", answer)
+    monkeypatch.setattr(Settings, "internal_live_gateway", lambda self: True)
+    job = Job(
+        **dict(BODY, kind="oral", rubric="Bandingkan", excerpt="2 quarters are equal to 1 half,")
+    )
+    result = asyncio.run(infer(Settings(), job))
+    assert result["summary"] == "Pernyataan 2/4 = 1/2 benar."
+    assert result["keyPoints"] == ["Hasil kali silang 2 × 2 = 4 sama dengan 4 × 1 = 4."]
+    assert result["nextStep"] == step
+    assert job.excerpt.endswith("half,")
+    step = "Mengapa satu setengah?"
+    with pytest.raises(ValueError):
+        asyncio.run(infer(Settings(), job))
