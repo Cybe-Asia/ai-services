@@ -83,6 +83,7 @@ class Settings(BaseSettings):
     essay_data_tier: Optional[Literal["standard", "restricted", "sovereign"]] = None
     # Learning calls POST /api/ai/v1/internal/essay-review at submit time with this bearer
     # (ADR 0010). Unset keeps that endpoint closed; the teacher endpoint is unaffected.
+    kibo_internal_token: Optional[str] = None
     essay_internal_token: Optional[str] = None
     # selection: a teacher's AI-proposed question split for an assessment (ADR 0011). The
     # prompt carries bank counts and short prompt excerpts of the teacher's own questions.
@@ -179,10 +180,9 @@ class Settings(BaseSettings):
             }
         )
 
-    def for_live_teaching(self) -> "Settings":
-        """Select the non-reasoning sovereign model on the internal CYBE gateway only."""
+    def internal_live_gateway(self) -> bool:
         gateway = self.ai_provider_base_url
-        if (
+        return (
             self.ai_provider_protocol == "openai_compatible"
             and self.ai_model in {"qwen3:4b", "cybe-fast"}
             and gateway is not None
@@ -192,7 +192,11 @@ class Settings(BaseSettings):
                 "ai-gateway.ai-platform.svc.cluster.local",
             }
             and (gateway.path or "").rstrip("/") == "/v1"
-        ):
+        )
+
+    def for_live_teaching(self) -> "Settings":
+        """Select the non-reasoning sovereign model on the internal CYBE gateway only."""
+        if self.internal_live_gateway():
             return self.model_copy(update={"ai_model": "cybe-fast", "ai_data_tier": "sovereign"})
         return self
 
