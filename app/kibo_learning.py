@@ -140,6 +140,23 @@ def fraction_claim(text: str) -> Optional[dict]:
     }
 
 
+def weekly_subject(subject: Subject, locale: str) -> dict:
+    """Learning reports independent counts of submissions, never tasks assigned."""
+    data = subject.model_dump()
+    if locale == "id":
+        metrics = data["metrics"]
+        submissions = []
+        for key, label in (
+            ("assignments", "tugas persiapan"),
+            ("tasks_submitted", "tugas kelas"),
+        ):
+            if key in metrics:
+                submissions.append(f"{metrics.pop(key)} {label}")
+        if submissions:
+            data["pengumpulan"] = "Sudah dikumpulkan: " + " dan ".join(submissions) + "."
+    return data
+
+
 _ID_WEEKLY = (
     "Tulis draf laporan mingguan untuk keluarga dalam bahasa Indonesia yang alami. "
     "Sebut mata pelajaran sesuai judul. Gunakan hanya angka yang tersedia. "
@@ -149,6 +166,8 @@ _ID_WEEKLY = (
     "atau pemahaman dari kunjungan. Bedakan rata-rata kuis (quiz_average), nilai resmi "
     "(official_average) dan latihan mandiri (practice_correct dari practice_answers). "
     "Latihan tidak memengaruhi nilai. Bandingkan kuis hanya jika ada previous_average. "
+    "Salin kalimat pengumpulan apa adanya bila tersedia. Dua jenis tugas terpisah. "
+    "Jumlah tugas yang diberikan dan sisa tugas tidak diketahui. "
     "Data yang tidak ada bukan nol. Akhiri dengan satu kegiatan praktis bersama keluarga."
 )
 _ID_ORAL = (
@@ -185,7 +204,7 @@ async def infer(settings: Settings, job: Job) -> dict:
         if job.kind == "weekly":
             if not job.subjects:
                 raise HTTPException(422, "Missing weekly facts")
-            facts = {"subjects": [s.model_dump() for s in job.subjects]}
+            facts = {"subjects": [weekly_subject(s, job.locale) for s in job.subjects]}
             instruction = (
                 "Write one weekly draft for homeroom review. Reference subjects by title. "
                 "Only compare when a previous average is provided. Practice never affects "

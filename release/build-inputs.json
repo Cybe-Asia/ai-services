@@ -32,7 +32,7 @@
     "app/teacher_question_drafts.py": "01f643486d5e18014e710fd53077f1d3d92086766873c49f4977a4e2654cbf2f",
     "app/thread_store.py": "9d8c83fb1dda05129e6d2fffed6a7d3cb08ee1300e7de7acd4dc6290a5077b59",
     "requirements.txt": "8b0d0463886bfd0b16a4fadd8327a367f3e4a5f5333cfa159437769cfad033f1",
-    "app/kibo_learning.py": "b0a8aaf041b2b7494bf61aa8de8e2e2a1fa2a0ca4546c97387b1054b2d64a2ea",
+    "app/kibo_learning.py": "c07e5326c872e77c8556a174071aad4f5b580ee5d227e23c3412cdb211d2a75c",
     "app/kibo_stt.py": "018f52e4af5bf305d92565dae867d321716983f1b7e4f3a46712f48b32d94e65"
   },
   "scope": "approved current web integration; school-staging; no automatic GitOps or production promotion"

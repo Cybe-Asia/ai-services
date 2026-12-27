@@ -116,3 +116,17 @@ def test_indonesian_fraction_verdict_uses_exact_arithmetic(monkeypatch):
     step = "Mengapa satu setengah?"
     with pytest.raises(ValueError):
         asyncio.run(infer(Settings(), job))
+
+
+def test_submission_counts_are_distinct_and_never_a_denominator():
+    from app.kibo_learning import Subject, weekly_subject
+
+    subject = Subject(title="IPA", metrics={"assignments": 2, "tasks_submitted": 1, "pages": 4})
+    data = weekly_subject(subject, "id")
+    assert data["pengumpulan"] == "Sudah dikumpulkan: 2 tugas persiapan dan 1 tugas kelas."
+    assert data["metrics"] == {"pages": 4}
+    assert weekly_subject(subject, "en") == subject.model_dump()
+    assert (
+        weekly_subject(Subject(title="IPA", metrics={"tasks_submitted": 3}), "id")["pengumpulan"]
+        == "Sudah dikumpulkan: 3 tugas kelas."
+    )
