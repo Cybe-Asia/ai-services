@@ -1,8 +1,9 @@
+import re
 from functools import lru_cache
 from typing import Literal, Optional
 from urllib.parse import urlsplit
 
-from pydantic import Field, HttpUrl, field_validator, model_validator
+from pydantic import Field, HttpUrl, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 FEATURE_PROVIDERS = ("discovery", "assistant", "chat", "essay", "selection", "drafts")
@@ -14,6 +15,33 @@ class Settings(BaseSettings):
     service_name: str = "ai-service"
     app_env: str = "local"
     server_port: int = 8082
+
+    # Independent of assistant/provider routing. Default deployment grants no exam access.
+    ai_platform_routing_port: Optional[int] = Field(default=None, ge=1024, le=65535)
+    ai_platform_routing_token: Optional[SecretStr] = Field(default=None, exclude=True)
+    ai_platform_routing_mode: str = "disabled"
+    exam_device_execution: bool = False
+    exam_policy_internal_token: Optional[SecretStr] = Field(default=None, exclude=True)
+
+    @model_validator(mode="after")
+    def dedicated_exam_credentials(self) -> "Settings":
+        if not self.exam_policy_internal_token and not self.exam_device_execution:
+            return self
+        credentials = [self.exam_policy_internal_token, self.ai_platform_routing_token]
+        values = {v.get_secret_value() for v in credentials if v}
+        other = {
+            v
+            for k, v in vars(self).items()
+            if k.endswith(("_token", "_key")) and isinstance(v, str)
+        }
+        if (
+            not self.ai_platform_routing_port
+            or len(values) != 2
+            or values & other
+            or not all(re.fullmatch(r"[A-Za-z0-9_-]{32,128}", v) for v in values)
+        ):
+            raise ValueError("Exam policy requires dedicated service credentials")
+        return self
 
     # Production runs qwen3:4b via the shared on-prem CYBE AI Gateway
     # (AI_PROVIDER_BASE_URL) — chosen for CPU-inference latency. Override

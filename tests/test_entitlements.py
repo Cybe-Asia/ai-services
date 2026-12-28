@@ -174,3 +174,25 @@ def test_learnings_internal_call_is_checked_when_it_names_a_tenant(monkeypatch):
     assert refused.json()["error"]["code"] == "module_disabled"
     assert allowed.status_code == 200, allowed.text
     assert unnamed.status_code == 200, unnamed.text
+
+
+def test_exam_checks_never_use_legacy_or_cached_assistant_grants():
+    for settings in (Settings(_env_file=None), registry(TENANT_001=["ai_assistant"])):
+        with pytest.raises(HTTPException) as failed:
+            asyncio.run(entitlements.require_module(settings, "TENANT-001", fresh=True))
+        assert failed.value.status_code == 503
+
+
+@pytest.mark.parametrize("modules", [[None], [""], ["  "], False, {}, None, ["ai_assistant", 3]])
+def test_exam_malformed_module_list_never_grants_all(monkeypatch, modules):
+    import httpx
+
+    async def get(*args, **kwargs):
+        return httpx.Response(200, json={"status": "active", "entitlements": modules})
+
+    monkeypatch.setattr(httpx.AsyncClient, "get", get)
+    settings = Settings(_env_file=None, **REGISTRY)
+    with pytest.raises(HTTPException) as failed:
+        asyncio.run(entitlements.require_module(settings, "TENANT-001", fresh=True))
+    assert failed.value.status_code == 503
+    assert not entitlements._cache

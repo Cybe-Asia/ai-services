@@ -12,7 +12,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, sta
 from fastapi.responses import JSONResponse, Response, StreamingResponse
 from pydantic import ValidationError
 
-from app import entitlements, kibo_learning
+from app import entitlements, exam_device_policy, kibo_learning
 from app.auth_context import AdminContext, resolve_admin_context
 from app.config import Settings, get_settings
 from app.document_analysis import DocumentAnalysisResponse, analyze_birth_certificate
@@ -82,6 +82,7 @@ async def module_disabled(_: Request, exc: ModuleDisabled) -> JSONResponse:
 
 
 app.include_router(kibo_learning.router)
+app.include_router(exam_device_policy.router)
 
 SETTINGS_DEPENDENCY = Depends(get_settings)
 AUTH_HEADER = Header(default=None)

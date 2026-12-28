@@ -30,14 +30,14 @@ _cache: dict[str, tuple[float, Optional[list[str]]]] = {}
 class ModuleDisabled(HTTPException):
     """403 `{"error":{"code":"module_disabled","module":...}}`, the body every service answers."""
 
-    def __init__(self, module: str = MODULE) -> None:
+    def __init__(self, module: str = MODULE, *, fresh: bool = False) -> None:
         super().__init__(403, {"code": "module_disabled", "module": module})
         self.module = module
 
 
-async def _lookup(settings: Settings, tenant: str) -> Optional[list[str]]:
+async def _lookup(settings: Settings, tenant: str, *, fresh: bool = False) -> Optional[list[str]]:
     cached = _cache.get(tenant)
-    if cached and time.monotonic() - cached[0] < TTL_SECONDS:
+    if not fresh and cached and time.monotonic() - cached[0] < TTL_SECONDS:
         return cached[1]
     if TENANT_ID.fullmatch(tenant) is None:
         answer = None
@@ -54,6 +54,12 @@ async def _lookup(settings: Settings, tenant: str) -> Optional[list[str]]:
                 raise ValueError(response.status_code)
             else:
                 body = response.json()
+                if fresh:
+                    modules = body.get("entitlements", [])
+                    if not isinstance(modules, list) or any(
+                        not isinstance(m, str) or not m.strip() for m in modules
+                    ):
+                        raise ValueError("Malformed module list")
                 answer = (
                     [m for m in body.get("entitlements") or [] if isinstance(m, str)]
                     if body.get("status") in {"trial", "active"}
@@ -62,6 +68,8 @@ async def _lookup(settings: Settings, tenant: str) -> Optional[list[str]]:
         except Exception as exc:
             # Fail closed, not cached, like the other services.
             raise HTTPException(503, "Tenant registry unavailable") from exc
+    if fresh:
+        return answer
     if len(_cache) > 1000:
         now = time.monotonic()
         for key in [k for k, (at, _) in _cache.items() if now - at >= TTL_SECONDS]:
@@ -70,13 +78,17 @@ async def _lookup(settings: Settings, tenant: str) -> Optional[list[str]]:
     return answer
 
 
-async def require_module(settings: Settings, tenant: str, module: str = MODULE) -> None:
+async def require_module(
+    settings: Settings, tenant: str, module: str = MODULE, *, fresh: bool = False
+) -> None:
     """Raises `ModuleDisabled` unless `tenant`'s plan includes `module`."""
     if not settings.tenant_registry_url:
-        if tenant == LEGACY_TENANT:
+        if not fresh and tenant == LEGACY_TENANT:
             return
         raise HTTPException(503, "Tenant registry unavailable")
-    entitlements = await _lookup(settings, tenant)
+    entitlements = (
+        await _lookup(settings, tenant, fresh=True) if fresh else await _lookup(settings, tenant)
+    )
     if entitlements is None or (entitlements and module not in entitlements):
         raise ModuleDisabled(module)
 

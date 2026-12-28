@@ -4,9 +4,9 @@
     "Dockerfile": "1126e57e52b10d82824482f5e74a590892e05f35031e388ae2cfd73566b66d6b",
     "app/__init__.py": "beaaab4e6484821399f2e893882e26b9a9464097a52d7e188abacf895fc7243a",
     "app/auth_context.py": "510205badf7b6c00e9227bf23f19503bf158992fc1aab70352b17779a9049b7f",
-    "app/config.py": "215f401a3ce7177d1043579a32bccf1d687fa47d4674330a6c106813aee8305a",
+    "app/config.py": "2b4a54c928e85162fc2f507d996038db446b3d86feb8943016debf80716d604d",
     "app/document_analysis.py": "dbd77620d4dd62c58bc39b5b06364ddcf844817f1d45cee70dcb46f2ca0bbf33",
-    "app/entitlements.py": "64a7d7521401545bd0c06a11b9aea5a36502d47bef96fa756066a7295fd461d0",
+    "app/entitlements.py": "d37bdf8e260ef801b142dc627a771b6dec7758cae2a18e498063412b31ef4a8d",
     "app/kibo_agent.py": "675fc79e9a2de70f531e070cd7a477b1c656fabf448739a0b167f13c79f17156",
     "app/kibo_learning.py": "7b359ca8bf411cb00c877670e8b1e28e38a454602c077b75f39a18a9578c4c0d",
     "app/kibo_stt.py": "018f52e4af5bf305d92565dae867d321716983f1b7e4f3a46712f48b32d94e65",
@@ -14,7 +14,7 @@
     "app/learning_client.py": "d757acdfe8a324f55e696de562b6b8ad5c4c0885b48570618eea0c003fdfc883",
     "app/live_teaching.py": "c678e9c38c69443ca7502982fd51958c7833d2ab783cca99cf27a68b92fcd087",
     "app/llm_client.py": "0fd95464645d71c44952c9aeeb546837222b592e602f639cc6a8b2b1c47d84d3",
-    "app/main.py": "82c773c30687da40f50baf87fd823e667ae0f3c7d02b6b7a89253fa0458eed81",
+    "app/main.py": "588f1dd76c03a65bb2c54c58e5e760adfae150710ea93db9ab9c34afa693dc19",
     "app/metrics.py": "e96f5ba8c5397a630de653345bd632ec589b8b38dfaf93dc735c22b86802bf2f",
     "app/parent_summary.py": "97dbe534a45946a9528f38edad0f765a65ece8336dd1be8d47bc3b1edc24cd23",
     "app/policy.py": "4d69f0fa4436d49a6d37a9dd4a0ba5c23c17c94cbc7d4a59c39b4e59e283c853",
@@ -35,7 +35,8 @@
     "app/teacher_question_drafts.py": "01f643486d5e18014e710fd53077f1d3d92086766873c49f4977a4e2654cbf2f",
     "app/thread_store.py": "9d8c83fb1dda05129e6d2fffed6a7d3cb08ee1300e7de7acd4dc6290a5077b59",
     "requirements.txt": "8b0d0463886bfd0b16a4fadd8327a367f3e4a5f5333cfa159437769cfad033f1",
-    "app/weekly_coaching.py": "e60bb39b6f180319e2780649949964e7998091024da3d872c939f79d57042131"
+    "app/weekly_coaching.py": "e60bb39b6f180319e2780649949964e7998091024da3d872c939f79d57042131",
+    "app/exam_device_policy.py": "b692380d490e370cea6f7320c4eb53401fa41a4a593d0b90bf9d301bfa76577d"
   },
   "scope": "approved current web integration; school-staging; no automatic GitOps or production promotion"
 }
