@@ -35,7 +35,7 @@
     "app/teacher_question_drafts.py": "01f643486d5e18014e710fd53077f1d3d92086766873c49f4977a4e2654cbf2f",
     "app/thread_store.py": "9d8c83fb1dda05129e6d2fffed6a7d3cb08ee1300e7de7acd4dc6290a5077b59",
     "requirements.txt": "8b0d0463886bfd0b16a4fadd8327a367f3e4a5f5333cfa159437769cfad033f1",
-    "app/weekly_coaching.py": "bc7be34422d149c820714f661e887c018f0ca179385866665f66ff5898155fc8"
+    "app/weekly_coaching.py": "e60bb39b6f180319e2780649949964e7998091024da3d872c939f79d57042131"
   },
   "scope": "approved current web integration; school-staging; no automatic GitOps or production promotion"
 }
