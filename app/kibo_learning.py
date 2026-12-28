@@ -16,6 +16,7 @@ from app.config import Settings, get_settings
 from app.kibo_weekly import family_action, weekly_copy
 from app.llm_client import LlmClient
 from app.student_live_recap import parse_recap, recap_system_prompt
+from app.weekly_coaching import AgeBand, coaching
 
 router = APIRouter()
 settings_dependency = Depends(get_settings)
@@ -34,6 +35,7 @@ class Round(Model):
 
 
 class Subject(Model):
+    topic: Optional[str] = Field(default=None, min_length=1, max_length=200)
     title: str = Field(min_length=1, max_length=200)
     metrics: dict[
         Literal[
@@ -62,6 +64,7 @@ class Subject(Model):
 
 
 class Job(Model):
+    age_band: Optional[AgeBand] = None
     tenant_id: str = Field(pattern=r"^[A-Z0-9-]{3,64}$")
     kind: Literal["live", "weekly", "oral"]
     locale: Literal["id", "en"]
@@ -191,7 +194,8 @@ async def infer(settings: Settings, job: Job) -> dict:
         )
     elif job.kind == "weekly":
         summary, points = weekly_copy(job.subjects, job.locale)
-        prompt = weekly_prompt(summary, points, job.locale)
+        plan = coaching(job.subjects, job.age_band, job.locale)
+        prompt = plan.prompt() if plan else weekly_prompt(summary, points, job.locale)
     else:
         if not job.rubric or not job.excerpt:
             raise HTTPException(422, "Missing rubric or evidence")
@@ -227,7 +231,11 @@ async def infer(settings: Settings, job: Job) -> dict:
         feature="kibo_" + job.kind,
     )
     if job.kind == "weekly":
-        return {"summary": summary, "keyPoints": points, "nextStep": family_action(answer)}
+        return {
+            "summary": summary,
+            "keyPoints": points,
+            "nextStep": plan.finish(answer) if plan else family_action(answer),
+        }
     result = parse_recap(answer)
     if claim:
         # The model suggests the teaching question. Use exact arithmetic for the
