@@ -8,6 +8,9 @@
     "app/document_analysis.py": "dbd77620d4dd62c58bc39b5b06364ddcf844817f1d45cee70dcb46f2ca0bbf33",
     "app/entitlements.py": "64a7d7521401545bd0c06a11b9aea5a36502d47bef96fa756066a7295fd461d0",
     "app/kibo_agent.py": "675fc79e9a2de70f531e070cd7a477b1c656fabf448739a0b167f13c79f17156",
+    "app/kibo_learning.py": "8d7e254b287a5d586bd6aff3881e35c004845666fa6752daad43108d95cdd69f",
+    "app/kibo_stt.py": "018f52e4af5bf305d92565dae867d321716983f1b7e4f3a46712f48b32d94e65",
+    "app/kibo_weekly.py": "2e94c3211c7e89241d1846e1f8f0092e094a29d71c524d4aaa459bf14ba4a445",
     "app/learning_client.py": "d757acdfe8a324f55e696de562b6b8ad5c4c0885b48570618eea0c003fdfc883",
     "app/live_teaching.py": "c678e9c38c69443ca7502982fd51958c7833d2ab783cca99cf27a68b92fcd087",
     "app/llm_client.py": "0fd95464645d71c44952c9aeeb546837222b592e602f639cc6a8b2b1c47d84d3",
@@ -26,15 +29,12 @@
     "app/student_discovery.py": "c1a35f52c776dffdd2335a4e58dd1d02e83f7d846248b6eb359574806fe5aa71",
     "app/student_live_recap.py": "ff62ef171b9dcb9b2ec456a4459ed0ecf588d01578d3a11060da33c71da5613d",
     "app/teacher_assessment_selection.py": "71dbedcd0cee854f3216483c433e939ceb7d7fa92c469af6424aceabedbbb03e",
-    "app/teacher_chapter_summary.py": "7c201047c0e805ece957e3f55a29a6a82b53a415be9ec4c4c02a3b9fdbc5196f",
-    "app/teacher_essay_review.py": "2b946562c281341632586b5eb233ddf7aaa590ef1d7db54c46fd4bc000bc7b11",
+    "app/teacher_chapter_summary.py": "286ff20db35db3b1b129519aea7727a2f9774b69ba20b6109832c4f7bed8bee0",
+    "app/teacher_essay_review.py": "f665acdb9ef6f9498ee48b921179b9188bc013ad53a9dcc3c4b04c536b5e6c67",
     "app/teacher_insight.py": "8b42c365e3ea90bde5a08eca5bb1c8f89aec49ea61fe9b81995c74df6c3e0f19",
     "app/teacher_question_drafts.py": "01f643486d5e18014e710fd53077f1d3d92086766873c49f4977a4e2654cbf2f",
     "app/thread_store.py": "9d8c83fb1dda05129e6d2fffed6a7d3cb08ee1300e7de7acd4dc6290a5077b59",
-    "requirements.txt": "8b0d0463886bfd0b16a4fadd8327a367f3e4a5f5333cfa159437769cfad033f1",
-    "app/kibo_learning.py": "8d7e254b287a5d586bd6aff3881e35c004845666fa6752daad43108d95cdd69f",
-    "app/kibo_stt.py": "018f52e4af5bf305d92565dae867d321716983f1b7e4f3a46712f48b32d94e65",
-    "app/kibo_weekly.py": "2e94c3211c7e89241d1846e1f8f0092e094a29d71c524d4aaa459bf14ba4a445"
+    "requirements.txt": "8b0d0463886bfd0b16a4fadd8327a367f3e4a5f5333cfa159437769cfad033f1"
   },
   "scope": "approved current web integration; school-staging; no automatic GitOps or production promotion"
 }

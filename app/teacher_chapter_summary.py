@@ -34,6 +34,7 @@ class SummaryRequest(BaseModel):
     chapter: str = Field(pattern=ID_PATTERN)
     # A class the module is delivered to, or `all`.
     class_id: str = Field(pattern=ID_PATTERN)
+    term: Optional[Literal["semester_1", "semester_2"]] = None
     locale: Literal["en", "id"] = "id"
 
 
@@ -125,11 +126,14 @@ async def summarize_chapter(
 ) -> dict:
     if not settings.feature_configured(PROVIDER):
         raise HTTPException(404, "Chapter summary is not enabled")
+    params = {"class_id": payload.class_id}
+    if payload.term is not None:
+        params["term"] = payload.term
     data = await learning_data(
         settings,
         authorization,
         f"/api/v1/learning/gradebook/courses/{payload.course}/chapters",
-        params={"class_id": payload.class_id},
+        params=params,
         subject=SUBJECT,
     )
     chapters = data.get("chapters")

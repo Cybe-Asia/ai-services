@@ -97,6 +97,26 @@ def test_summarises_learnings_aggregates_and_sends_no_student(setup):
     )
 
 
+def test_same_chapter_reads_fresh_results_for_each_selected_semester(setup):
+    setup["reply"] = json.dumps({"summary": "Ringkasan semester pertama."})
+    first = post({**PAYLOAD, "term": "semester_1"})
+    assert first.status_code == 200
+    assert first.headers["cache-control"] == "no-store"
+    setup["data"] = {"chapters": [chapter(taken=0)]}
+    assert post({**PAYLOAD, "term": "semester_2"}).status_code == 409
+    path = "/api/v1/learning/gradebook/courses/course.1/chapters"
+    assert setup["reads"] == [
+        (path, {"class_id": "SEC-7A", "term": "semester_1"}),
+        (path, {"class_id": "SEC-7A", "term": "semester_2"}),
+    ]
+    assert len(setup["prompts"]) == 1
+
+
+def test_invalid_semester_is_rejected_before_any_read(setup):
+    assert post({**PAYLOAD, "term": "semester_3"}).status_code == 422
+    assert setup["reads"] == [] and setup["prompts"] == []
+
+
 def test_a_provider_failure_or_bad_reply_is_503_never_a_made_up_text(setup):
     assert post().status_code == 503
     setup["reply"] = json.dumps({"summary": ""})

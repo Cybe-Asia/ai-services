@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from typing import Literal, Optional
 
 from fastapi import HTTPException
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
 from app.config import Settings
 from app.learning_client import learning_data
@@ -92,6 +92,14 @@ class CriterionVerdict(BaseModel):
     verdict: Literal["met", "partial", "not_met", "unclear"]
     evidence: list[str] = Field(max_length=4)
     reason: str = Field(min_length=1, max_length=600)
+
+    @field_validator("reason")
+    @classmethod
+    def reason_bytes(cls, value: str) -> str:
+        # Learning's persisted Assist uses UTF-8 byte limits. Reject just this essay.
+        if len(value.encode()) > 600:
+            raise ValueError("criterion reason exceeds 600 bytes")
+        return value
 
 
 class Review(BaseModel):
@@ -309,7 +317,11 @@ def parse_review(answer: object, task: EssayTask) -> Review:
         item.evidence = anchored
         if not item.reason.strip() or FORBIDDEN_CLAIMS.search(item.reason):
             raise ValueError("reason claims")
-    if not review.feedback.strip() or FORBIDDEN_CLAIMS.search(review.feedback):
+    if (
+        not review.feedback.strip()
+        or len(review.feedback.encode()) > 4000
+        or FORBIDDEN_CLAIMS.search(review.feedback)
+    ):
         raise ValueError("feedback claims")
     return review
 
@@ -431,15 +443,32 @@ async def review_essays(
 ) -> dict:
     if not settings.feature_configured(FEATURE):
         raise disabled()
+    # Learning checks delivery, teaching authority and (on each attempt read) enrolment.
+    # Its staff response keeps the module's home class, even for a shared module.
+    scope = {"class_id": payload.class_id}
     detail = await learning_data(
         settings,
         authorization,
         f"/api/v1/learning/assessments/courses/{payload.course_id}/items/{payload.assessment_id}",
+        params=scope,
         subject=SUBJECT,
     )
-    if detail.get("id") != payload.assessment_id or detail.get("class_id") != payload.class_id:
+    definition = detail.get("definition")
+    targets = definition.get("class_ids") if isinstance(definition, dict) else None
+    # Untargeted chapter quizzes and exams follow all deliveries. Pop quizzes
+    # without explicit targets stay with their home class (Learning Definition.serves).
+    shared = isinstance(definition, dict) and definition.get("kind") in ("quiz", "exam")
+    if (
+        detail.get("id") != payload.assessment_id
+        or detail.get("course_id") != payload.course_id
+        or (targets is not None and not isinstance(targets, list))
+        or (targets and payload.class_id not in targets)
+        or (not targets and not shared and payload.class_id != detail.get("class_id"))
+    ):
         raise HTTPException(404, "Assessment not found")
-    attempt = await learning_data(settings, authorization, attempt_path(payload), subject=SUBJECT)
+    attempt = await learning_data(
+        settings, authorization, attempt_path(payload), params=scope, subject=SUBJECT
+    )
     tasks = essay_tasks(attempt, payload)
     scoped = settings.for_feature(FEATURE)
     model = scoped.ai_model
@@ -456,7 +485,7 @@ async def review_essays(
             raise unavailable()
         # The suggestion is for the attempt as read; a review or revocation meanwhile voids it.
         latest = await learning_data(
-            settings, authorization, attempt_path(payload), subject=SUBJECT
+            settings, authorization, attempt_path(payload), params=scope, subject=SUBJECT
         )
         if latest.get("revision") != attempt.get("revision") or latest.get("state") != attempt.get(
             "state"

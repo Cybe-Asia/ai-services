@@ -125,9 +125,9 @@ def setup(monkeypatch):
     calls = {"reads": [], "prompts": [], "answer": json.dumps(REVIEW), "attempt": ATTEMPT}
 
     async def data(settings, authorization, path, params=None, subject="Student"):
-        calls["reads"].append((path, subject, authorization))
+        calls["reads"].append((path, subject, authorization, params))
         if path.endswith("/items/quiz"):
-            return copy.deepcopy(DETAIL)
+            return copy.deepcopy(calls.get("detail", DETAIL))
         return copy.deepcopy(calls["attempt"])
 
     async def complete(self, **kwargs):
@@ -555,3 +555,33 @@ def test_internal_review_refuses_malformed_tasks(setup, change):
         assert setup["prompts"] == []
     finally:
         main.app.dependency_overrides.clear()
+
+
+def test_shared_class_reads_are_all_scoped_to_the_target(setup):
+    setup["detail"] = {**DETAIL, "definition": {"class_ids": ["class", "second"]}}
+    run(payload={**PAYLOAD, "class_id": "second"})
+    assert [read[3] for read in setup["reads"]] == [{"class_id": "second"}] * 3
+
+
+@pytest.mark.parametrize("length,valid", [(200, True), (201, False)])
+def test_reason_matches_learning_utf8_byte_limit(setup, length, valid):
+    answer = copy.deepcopy(REVIEW)
+    answer["criteria"][0]["reason"] = "文" * length
+    setup["answer"] = json.dumps(answer, ensure_ascii=False)
+    [question] = run()["questions"]
+    assert (question["suggested_score"] is not None) == valid
+    assert ("validation_failed" in question["flags"]) != valid
+
+
+def test_shared_untargeted_chapter_attempt_requires_current_authority(setup, monkeypatch):
+    async def refused(settings, authorization, path, params=None, subject="Student"):
+        assert params == {"class_id": "second"}
+        if path.endswith("/items/quiz"):
+            return {**DETAIL, "definition": {"kind": "quiz", "class_ids": []}}
+        raise HTTPException(403, "Forbidden")
+
+    monkeypatch.setattr(essay, "learning_data", refused)
+    with pytest.raises(HTTPException) as error:
+        run(payload={**PAYLOAD, "class_id": "second"})
+    assert error.value.status_code == 403
+    assert setup["prompts"] == []
